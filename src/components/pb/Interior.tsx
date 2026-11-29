@@ -9,7 +9,7 @@ import { prepareRaw, warmFaceModel } from "@/lib/face";
 import { getTone, hasFaceFx } from "@/lib/tone";
 import { makeSamplePhotos } from "@/lib/samples";
 import { useCamera } from "@/components/camera/useCamera";
-import { COUNT_FROM, COUNT_MS, SHOTS, STILL_MS, ZOOM_LEVELS } from "@/lib/config";
+import { DEFAULT_TIMER, SHOTS, STILL_MS, TIMER_OPTIONS, ZOOM_LEVELS } from "@/lib/config";
 
 type Phase = "camera" | "shooting" | "pick" | "develop";
 
@@ -35,7 +35,7 @@ interface Props {
 }
 
 const sleep = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
-const TICK = COUNT_MS / COUNT_FROM;
+const TICK = 1000;
 
 /** 고른 사진이 들어간 검정 프레임 미리보기 */
 function StripPreview({ frame, shots, picked }: { frame: Frame; shots: Shot[]; picked: number[] }) {
@@ -72,6 +72,8 @@ export default function Interior({ leaving, onExit, onDone, initial }: Props) {
   const [note, setNote] = useState<string | null>(null);
   /** 촬영 플래시 켜기(기억해 둔다) / 지금 화면이 환하게 켜져 있는가 */
   const [flashOn, setFlashOn] = useState(false);
+  /** 카운트다운 길이(초). 기억해 둔다 */
+  const [timer, setTimer] = useState(DEFAULT_TIMER);
   const [lit, setLit] = useState(false);
 
   const frame = getFrame(frameKey);
@@ -86,6 +88,8 @@ export default function Interior({ leaving, onExit, onDone, initial }: Props) {
     void Promise.resolve().then(() => {
       try {
         if (localStorage.getItem("pb.flash") === "1") setFlashOn(true);
+        const t = Number(localStorage.getItem("pb.timer"));
+        if (TIMER_OPTIONS.includes(t)) setTimer(t);
       } catch {}
     });
     // 얼굴 보정이 켜져 있으면 모델을 미리 읽어 둔다
@@ -108,7 +112,20 @@ export default function Interior({ leaving, onExit, onDone, initial }: Props) {
     void startCam();
   }
 
-  /** 연속 촬영. 한 장마다 5부터 1까지 세고, shoot now를 누르면 기다리지 않고 바로 찍는다 */
+  /** 촬영 도중에 처음 상태(start shooting)로 돌아간다. 찍은 컷은 모두 버리고 카메라는 켜 둔 채로 둔다 */
+  function restart() {
+    run.current++;
+    skipRef.current?.();
+    skipRef.current = null;
+    setShots([]);
+    setCount(null);
+    setStill(null);
+    setLit(false);
+    if (flashOn) void torch(false);
+    setPhase("camera");
+  }
+
+  /** 연속 촬영. 한 장마다 설정한 초(3 또는 5)부터 1까지 세고, shoot now를 누르면 기다리지 않고 바로 찍는다 */
   async function shoot() {
     const v = videoRef.current;
     if (!v || camState !== "ready") return;
@@ -123,7 +140,7 @@ export default function Interior({ leaving, onExit, onDone, initial }: Props) {
         preflashed = true;
         if (!(await torch(true))) setLit(true);
       };
-      for (let n = COUNT_FROM; n >= 1; n--) {
+      for (let n = timer; n >= 1; n--) {
         setCount(n);
         if (n === 1) void preflash();
         // 기다리는 동안 shoot now가 눌리면 곧바로 깨어난다
@@ -148,6 +165,8 @@ export default function Interior({ leaving, onExit, onDone, initial }: Props) {
       setFlash((f) => f + 1);
       const tone = getTone();
       const canvas = developRaw(await prepareRaw(rawCut(v, zoom, true), tone), tone);
+      // 보정하는 동안 다시 시작을 눌렀다면 이 컷은 버린다
+      if (run.current !== id) return;
       const shot = { canvas, url: canvas.toDataURL("image/jpeg", 0.72) };
       taken.push(shot);
       setShots([...taken]);
@@ -264,6 +283,24 @@ export default function Interior({ leaving, onExit, onDone, initial }: Props) {
                     </button>
                   ))}
                   <span aria-hidden="true" className={css.zoomSep} />
+                  {TIMER_OPTIONS.map((t) => (
+                    <button
+                      key={t}
+                      role="radio"
+                      aria-checked={timer === t}
+                      aria-label={`${t} second timer`}
+                      data-on={timer === t}
+                      onClick={() => {
+                        setTimer(t);
+                        try {
+                          localStorage.setItem("pb.timer", String(t));
+                        } catch {}
+                      }}
+                    >
+                      {t}s
+                    </button>
+                  ))}
+                  <span aria-hidden="true" className={css.zoomSep} />
                   <button
                     role="switch"
                     aria-label={hasTorch ? "flash (camera flash)" : "flash (screen flash)"}
@@ -310,6 +347,9 @@ export default function Interior({ leaving, onExit, onDone, initial }: Props) {
               </span>
               <button className={css.now} disabled={count === null} onClick={() => skipRef.current?.()}>
                 shoot now
+              </button>
+              <button className={css.restart} onClick={restart}>
+                ↺ restart
               </button>
             </>
           ) : (

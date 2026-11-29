@@ -366,19 +366,34 @@
 .start:disabled {
   opacity: 0.35;
 }
+/* shoot now: 프레임 없는 글자, 빨간 톤 */
 .now {
   min-height: 44px;
   padding: 0 18px;
-  font-size: 14.5px;
+  font-size: 15px;
   letter-spacing: 0.1em;
-  color: #d9bf72;
-  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.7);
+  color: #e8604b;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.75);
   transition: opacity 0.2s;
 }
 .now:disabled {
   opacity: 0.3;
 }
 .now:not(:disabled):active {
+  opacity: 0.6;
+}
+/* 다시 시작: 조용한 글자 버튼 */
+.restart {
+  margin-top: 4px;
+  min-height: 36px;
+  font-size: 12.5px;
+  letter-spacing: 0.08em;
+  color: rgba(243, 233, 208, 0.55);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  text-decoration-color: rgba(243, 233, 208, 0.25);
+}
+.restart:active {
   opacity: 0.6;
 }
 .sample {

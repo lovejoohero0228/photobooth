@@ -37,7 +37,7 @@ npm run dev -- -p 3123
 - 화면 아래에서 확대 배율 `1.2x` / `1.5x`를 고르고, `flash on/off`로 플래시를 켜고 끕니다. 두 설정은 기기에 기억됩니다.
   - 휴대폰 전면 카메라는 광각이라 확대 옵션을 뒀습니다(아이폰 기본 1.5x, 그 밖의 기기 1.2x).
   - 플래시: 카메라가 토치를 지원하면 그것을, 아니면(전면 카메라 대부분) 마지막 1초에 화면 전체를 환하게 켭니다.
-- `start shooting`을 누르면 5초를 세고 한 장씩, 총 6장을 연속으로 찍습니다. 기다리기 싫으면 숫자 아래 `shoot now`로 바로 찍습니다.
+- `3s` / `5s`로 카운트다운 길이를 고르고, `start shooting`을 누르면 한 장씩 총 6장을 연속으로 찍습니다. 기다리기 싫으면 숫자 아래 `shoot now`로 바로 찍고, `↺ restart`로 처음 상태로 돌아갑니다. 찍은 직후 보정된 컷이 잠깐 보입니다.
 - 카메라를 쓸 수 없거나 빠르게 둘러보고 싶으면 `upload photos` 또는 `or try with sample photos`(샘플 컷 6장)로 바로 다음 단계로 갑니다.
 
 <img src="docs/screenshots/02-inside.jpg" width="260" alt="부스 안 카메라 화면" /> <img src="docs/screenshots/03-countdown.jpg" width="260" alt="카운트다운과 shoot now" />

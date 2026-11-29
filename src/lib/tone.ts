@@ -73,12 +73,12 @@ export const DEFAULT_TONE: Tone = {
   grain: 16,
   saturation: 0,
   warmth: 0,
-  smooth: 0.06,
-  glow: 0.04,
-  lift: 0,
+  smooth: 0.2,
+  glow: 0.1,
+  lift: 0.1,
   slim: 0.02,
   eyes: 0.03,
-  nose: 0.2,
+  nose: 0.25,
   chin: 0,
   faceLen: 0.2,
   forehead: 0,
@@ -89,9 +89,9 @@ export const DEFAULT_TONE: Tone = {
   underEye: 0.1,
   eyeBright: 0.1,
   teeth: 0.04,
-  shine: 0,
+  shine: 0.03,
   contour: 0,
-  blemish: 0,
+  blemish: 0.13,
 };
 
 /** 얼굴을 찾아서 처리해야 하는 값들 */

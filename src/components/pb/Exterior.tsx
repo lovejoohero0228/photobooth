@@ -5,7 +5,7 @@
 import { useEffect, useRef, useState } from "react";
 import css from "./Exterior.module.css";
 import Garland from "./Garland";
-import BoothSides, { BoothShade } from "./BoothSides";
+import BoothSides, { BoothEdge, BoothShade, bodyClip, kickClip } from "./BoothSides";
 import Floor from "./Floor";
 
 interface Props {
@@ -57,7 +57,7 @@ export default function Exterior({ open, out, latest, total, onEnter, onAlbum }:
           <Garland />
 
           {/* 본체 */}
-          <div className={css.body}>
+          <div className={css.body} style={{ clipPath: bodyClip() }}>
             <div className={css.boards} />
             <BoothSides />
             <div className={css.spill} />
@@ -108,11 +108,12 @@ export default function Exterior({ open, out, latest, total, onEnter, onAlbum }:
               <div className={css.card}>enter</div>
             </div>
 
-            <div className={css.kick} style={{ left: 0, width: 136 }} />
-            <div className={css.kick} style={{ left: 276, width: 52, transform: "scaleX(-1)" }} />
+            <div className={css.kick} style={{ left: 0, width: 136, clipPath: kickClip(0, 136) }} />
+            <div className={css.kick} style={{ left: 276, width: 52, transform: "scaleX(-1)", clipPath: kickClip(276, 328, true) }} />
             {/* 옆면의 곡면 명암: 나무와 크롬 밑판 모두 같은 곡률로 */}
             <BoothShade />
             <div className={css.flashLight} />
+            <BoothEdge />
           </div>
 
           <button className={css.hitDoor} onClick={onEnter} disabled={open} aria-label="open the curtain and step inside" />

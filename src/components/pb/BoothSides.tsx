@@ -10,6 +10,68 @@ const COLORS = ["#7e532f", "#724926", "#845934", "#764c28", "#7d512d"];
 const H = 458;
 /** 크롬 밑판이 시작되는 높이 (Exterior.module.css의 .kick top) */
 const KICK_TOP = 388;
+/** 몸통 폭 */
+const BODY_W = 328;
+/** 크롬 밑판 높이 */
+const KICK_H = 70;
+/** 위에서 살짝 내려다본 시점: 양옆으로 갈수록 가로선이 위로 휘어 오른다. 0.22 = 시점 높이(기울기) */
+const TILT = 0.22;
+/** 밑판 상자를 휘어 오르는 만큼 위로 늘린 높이 */
+const KICK_RISE = 22;
+
+/** 몸통 x(px)에서 가로선이 위로 올라가는 양. 가운데는 0, 곡면이 시작되는 안쪽 경계에서 바깥 끝으로 갈수록 원의 호처럼 커진다 */
+export function rise(x: number): number {
+  if (x < LEFT_W) {
+    const d = (LEFT_W - x) / LEFT_W; // 0(안쪽) → 1(바깥 끝)
+    return TILT * LEFT_W * (1 - Math.sqrt(Math.max(0, 1 - d * d)));
+  }
+  const start = BODY_W - RIGHT_W;
+  if (x > start) {
+    const d = (x - start) / RIGHT_W;
+    return TILT * RIGHT_W * (1 - Math.sqrt(Math.max(0, 1 - d * d)));
+  }
+  return 0;
+}
+
+/** x 범위를 촘촘히 나눈 점 목록 (양 끝 포함) */
+function xs(x0: number, x1: number, step = 2): number[] {
+  const out: number[] = [];
+  for (let x = x0; x < x1; x += step) out.push(x);
+  out.push(x1);
+  return out;
+}
+
+const f1 = (n: number) => n.toFixed(2);
+
+/** 몸통의 아랫선이 양옆에서 위로 휘어 오르는 clip-path */
+export function bodyClip(): string {
+  const bottom = xs(0, BODY_W).reverse().map((x) => `${f1(x)}px ${f1(458 - rise(x))}px`);
+  return `polygon(0px 0px, ${BODY_W}px 0px, ${bottom.join(", ")})`;
+}
+
+/** 크롬 밑판 하나의 clip-path: 위·아래 선이 똑같이 휘어 오른다. xFrom..xTo는 몸통 기준 x, mirror면 요소가 좌우 반전되어 있다 */
+export function kickClip(xFrom: number, xTo: number, mirror = false): string {
+  const top: string[] = [];
+  const bot: string[] = [];
+  const w = xTo - xFrom;
+  for (const x of xs(xFrom, xTo)) {
+    const lx = mirror ? w - (x - xFrom) : x - xFrom;
+    const r = rise(x);
+    top.push(`${f1(lx)}px ${f1(KICK_RISE - r)}px`);
+    bot.push(`${f1(lx)}px ${f1(KICK_RISE + KICK_H - r)}px`);
+  }
+  return `polygon(${top.join(", ")}, ${bot.reverse().join(", ")})`;
+}
+
+/** 나무 옆면 명암이 밑판 윗선(휘어 오른 선)까지만 덮도록 하는 clip-path. svg 안쪽 좌표 */
+function woodShadeClip(side: "l" | "r", W: number): string {
+  const pts: string[] = [];
+  for (const lx of xs(0, W)) {
+    const bodyX = side === "l" ? lx : BODY_W - W + lx;
+    pts.push(`${f1(lx)}px ${f1(KICK_TOP - rise(bodyX))}px`);
+  }
+  return `polygon(0px 0px, ${W}px 0px, ${pts.reverse().join(", ")})`;
+}
 
 interface Plank {
   x0: number;
@@ -104,7 +166,7 @@ function SideBase({ side, list, SIDE_W }: { side: "l" | "r"; list: Plank[]; SIDE
 /** 맨 위층: 곡면의 명암. 나뭇결 질감 위에 얹어야 질감에 씻기지 않는다 */
 function SideShade({ side, list, SIDE_W }: { side: "l" | "r"; list: Plank[]; SIDE_W: number }) {
   return (
-    <svg className={side === "l" ? css.sideL : css.sideR} viewBox={`0 0 ${SIDE_W} ${KICK_TOP}`} style={{ width: SIDE_W, height: KICK_TOP, pointerEvents: "none" }} height={KICK_TOP} preserveAspectRatio="none" aria-hidden="true">
+    <svg className={side === "l" ? css.sideL : css.sideR} viewBox={`0 0 ${SIDE_W} ${KICK_TOP}`} style={{ width: SIDE_W, height: KICK_TOP, pointerEvents: "none", clipPath: woodShadeClip(side, SIDE_W) }} height={KICK_TOP} preserveAspectRatio="none" aria-hidden="true">
       {geometry(side, list, SIDE_W).map(({ p, x, w }, i) => (
         <rect key={i} x={x - 0.2} y={0} width={w + 0.4} height={KICK_TOP} fill="#080300" opacity={p.dark} />
       ))}
@@ -129,9 +191,41 @@ export function BoothShade() {
     <>
       <SideShade side="l" list={LEFT} SIDE_W={LEFT_W} />
       <SideShade side="r" list={RIGHT} SIDE_W={RIGHT_W} />
-      {/* 크롬 밑판: 판자 경계 없이 매끈하게 이어지는 같은 곡률의 명암 */}
-      <div className={css.kickShade} style={{ left: 0, width: LEFT_W, background: smoothGradient(LEFT_W, "l") }} />
-      <div className={css.kickShade} style={{ right: 0, width: RIGHT_W, background: smoothGradient(RIGHT_W, "r") }} />
+      {/* 크롬 밑판: 판자 경계 없이 매끈하게 이어지는 같은 곡률의 명암. 윗선·아랫선이 판넬과 똑같이 휘어 오른다 */}
+      <div className={css.kickShade} style={{ left: 0, width: LEFT_W, background: smoothGradient(LEFT_W, "l"), clipPath: kickClip(0, LEFT_W) }} />
+      <div className={css.kickShade} style={{ right: 0, width: RIGHT_W, background: smoothGradient(RIGHT_W, "r"), clipPath: kickClip(BODY_W - RIGHT_W, BODY_W) }} />
+      <KickEdges />
     </>
+  );
+}
+
+/** 몸통 맨 바깥 가장자리: 검은 배경으로 녹아들게 해 갈색 윤곽선이 남지 않도록. 다른 조명 겹보다 위(맨 마지막)에 둔다 */
+export function BoothEdge() {
+  return (
+    <>
+      <div className={css.edgeFade} style={{ left: 0 }} />
+      <div className={css.edgeFade} data-r="true" style={{ right: 0 }} />
+    </>
+  );
+}
+
+/** 밑판의 윗면 모따기(밝은 선)와 아랫선 그림자: 곡선을 따라 그린다 */
+function KickEdges() {
+  const line = (x0: number, x1: number, dy: number) => xs(x0, x1, 2).map((x, i) => `${i ? "L" : "M"}${f1(x)} ${f1(KICK_TOP - rise(x) + dy)}`).join("");
+  const lineB = (x0: number, x1: number) => xs(x0, x1, 2).map((x, i) => `${i ? "L" : "M"}${f1(x)} ${f1(KICK_TOP + KICK_H - rise(x))}`).join("");
+  const ranges: [number, number][] = [
+    [0, 136],
+    [276, BODY_W],
+  ];
+  return (
+    <svg className={css.kickEdges} viewBox={`0 0 ${BODY_W} 458`} width={BODY_W} height={458} aria-hidden="true">
+      {ranges.map(([a, b], i) => (
+        <g key={i} fill="none">
+          <path d={line(a, b, 0)} stroke="#070504" strokeWidth="1.6" opacity="0.85" />
+          <path d={line(a, b, 0.9)} stroke="#ffffff" strokeWidth="0.9" opacity="0.75" />
+          <path d={lineB(a, b)} stroke="#050403" strokeWidth="1.6" opacity="0.9" />
+        </g>
+      ))}
+    </svg>
   );
 }

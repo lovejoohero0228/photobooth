@@ -714,15 +714,37 @@
 
 /* 크롬 밑판 위의 곡면 명암(매끈한 그라데이션) */
 .kickShade {
-  top: 388px;
-  height: 70px;
+  /* 휘어 오르는 만큼 위로 22px 늘린 상자(92px). 보이는 모양은 clip-path가 정한다 */
+  top: 366px;
+  height: 92px;
   pointer-events: none;
 }
 
 /* ── 크롬 밑판: 문 양옆. 휘어진 거울 크롬이라 주변(하늘 · 지평선 · 바닥)이 비치고, 모서리는 둥글게 돈다 */
 .kick {
-  top: 388px;
-  height: 70px;
+  /* 가로선이 양옆에서 위로 휘어 오르므로, 밑판 상자를 그만큼(22px) 위로 늘려 두고 clip-path로 곡선 모양만 남긴다 */
+  top: 366px;
+  height: 92px;
+  pointer-events: none;
+}
+/* 밑판 윗선·아랫선의 곡선 모따기와 그림자 */
+.kickEdges {
+  left: 0;
+  top: 0;
+  width: 328px;
+  height: 458px;
+  pointer-events: none;
+  overflow: visible;
+}
+/* 몸통 좌우 맨 가장자리를 검게: 배경과 만나는 곳에 갈색 선이 남지 않게 한다 */
+.edgeFade {
+  top: 0;
+  bottom: 0;
+  background: linear-gradient(90deg, #000 0%, #000 22%, rgba(0, 0, 0, 0.8) 45%, rgba(0, 0, 0, 0) 100%);
+}
+.edgeFade[data-r="true"] {
+  background: linear-gradient(270deg, #000 0%, #000 22%, rgba(0, 0, 0, 0.8) 45%, rgba(0, 0, 0, 0) 100%);
+  width: 9px;
   background:
     /* 세로 방향의 광택 줄기(왼쪽 위에서 오는 빛) */
     linear-gradient(90deg, transparent 0 16%, rgba(255, 255, 255, 0.55) 20%, rgba(255, 255, 255, 0.08) 27%, transparent 34%, transparent 70%, rgba(255, 255, 255, 0.22) 78%, transparent 86%),
@@ -736,7 +758,15 @@
     auto,
     auto,
     160px 60px,
-    auto;
+    100% 70px;
+  /* 세로 반사(하늘 → 지평선 → 바닥)는 원래 판넬 높이(70px)에 맞추고, 휘어 올라온 윗부분은 하늘색으로 이어 붙인다 */
+  background-position:
+    0 0,
+    0 0,
+    0 0,
+    0 22px;
+  background-repeat: repeat, repeat, repeat, no-repeat;
+  background-color: #f4f6f8;
   box-shadow:
     inset 0 1px 0 #fff,
     inset 0 -1px 0 rgba(0, 0, 0, 0.55),
@@ -750,7 +780,7 @@
 .kick::after {
   content: "";
   position: absolute;
-  top: 8px;
+  top: 30px;
   width: 4px;
   height: 4px;
   border-radius: 50%;

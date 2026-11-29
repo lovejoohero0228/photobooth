@@ -60,7 +60,7 @@
   display: grid;
   grid-template-rows: auto minmax(0, auto) auto minmax(96px, 1fr);
   align-content: start;
-  gap: 22px;
+  gap: 18px;
   min-height: 0;
   padding-top: 2dvh;
 }
@@ -135,6 +135,8 @@
   display: grid;
   place-items: center;
   min-height: 0;
+  /* 벽의 좌우 여백 위로 12px씩 넓혀, 미리보기를 더 크게 쓴다 */
+  margin-inline: -12px;
 }
 /* 원목 액자: 공통 나무 질감 + 깎은 모서리의 빛과 그늘 + 유리 안쪽의 홈 */
 .bezel {
@@ -142,7 +144,7 @@
   /* content-box: 4:5 비율이 액자 안쪽(영상 자리)에 걸려, 찍히는 컷과 미리보기가 정확히 같은 모양이 된다 */
   box-sizing: content-box;
   width: calc(100% - 24px);
-  max-width: calc((100dvh - 470px) * 0.8 - 24px);
+  max-width: calc((100dvh - 378px) * 0.8);
   min-width: 196px;
   aspect-ratio: 4 / 5;
   padding: 12px;

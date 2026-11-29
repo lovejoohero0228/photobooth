@@ -91,22 +91,23 @@
 /* 벽에 뚫린 둥근 구멍 */
 .lens {
   position: relative;
-  width: 92px;
-  height: 92px;
+  /* 이전 크기(92px)의 절반 */
+  width: 46px;
+  height: 46px;
   border-radius: 50%;
   background: radial-gradient(circle, #050403 0 58%, #120b07 70%, #2b190f 100%);
   box-shadow:
-    inset 0 6px 10px #000,
+    inset 0 3px 5px #000,
     inset 0 -2px 3px rgba(255, 200, 150, 0.12),
-    0 0 0 3px #3a3d41,
-    0 0 0 4px rgba(255, 255, 255, 0.22),
-    0 0 0 5.5px rgba(0, 0, 0, 0.75),
-    0 10px 16px rgba(0, 0, 0, 0.55);
+    0 0 0 1.5px #3a3d41,
+    0 0 0 2px rgba(255, 255, 255, 0.22),
+    0 0 0 2.75px rgba(0, 0, 0, 0.75),
+    0 5px 8px rgba(0, 0, 0, 0.55);
 }
 /* 렌즈 경통: 톱니 링, 글자 링, 앞유리 */
 .lens i {
   position: absolute;
-  inset: 9px;
+  inset: 4.5px;
   border-radius: 50%;
   background:
     /* 앞유리의 반사 */
@@ -117,7 +118,7 @@
     radial-gradient(circle, #010101 0 13%, #0c1418 14% 26%, #05080a 27% 38%, #26282b 39% 42%, #0a0a0b 43% 58%, #3a3c40 59% 61%, #111213 62% 78%, #4a4c50 79% 82%, #17181a 83% 100%);
   box-shadow:
     inset 0 0 0 1px rgba(255, 255, 255, 0.08),
-    0 3px 6px rgba(0, 0, 0, 0.8);
+    0 1.5px 3px rgba(0, 0, 0, 0.8);
 }
 /* 경통 톱니 */
 .lens i::after {

@@ -183,9 +183,9 @@
 
 /* ── 지붕 띠: 위에서 보면 모서리가 둥근 사각형이라, 정면에서는 반듯한 띠이고 양끝만 어두워진다 */
 .fascia {
-  left: 10px;
+  left: 16px;
   top: 127px;
-  width: 340px;
+  width: 328px;
   height: 20px;
   border-radius: 1px;
   background:

@@ -1,6 +1,7 @@
 // 지붕 위에 둘러 놓은 크리스마스 가랜드: 어둡고 차분한 전나무 가지 + 반짝이는 작은 트리 전구.
 // 360×74 좌표계의 SVG. 난수는 시드 고정이라 서버·클라이언트 렌더가 같다.
 import css from "./Exterior.module.css";
+import { rise } from "./BoothSides";
 
 function rng(seed: number) {
   let a = seed;
@@ -15,7 +16,17 @@ function rng(seed: number) {
 
 const W = 360;
 /** 가랜드가 늘어지는 중심선 (살짝 물결) */
-const lineY = (x: number) => 30 + 3.2 * Math.sin((x / W) * Math.PI * 6) + 1.4 * Math.sin((x / W) * Math.PI * 17);
+/** 부스 아랫선이 양옆에서 위로 휘어 오르는 것과 같은 곡률(조금 약하게)로 가랜드도 양옆이 위로 휘어 오른다. 가랜드 x는 부스 몸통보다 16px 왼쪽에서 시작한다 */
+/** 가랜드가 걸리는 가로 범위: 부스 몸통(16~344)보다 살짝만 넓게 */
+const X0 = 11;
+const X1 = 349;
+/** 가지 끝이 닿을 수 있는 가로 한계: 이 밖으로 뻗는 가지는 안쪽으로 접고 짧게 줄인다 */
+const LO = 7;
+const HI = 353;
+const BODY_X = 16;
+const CURVE = 0.8;
+const bend = (x: number) => CURVE * rise(Math.min(328, Math.max(0, x - BODY_X)));
+const lineY = (x: number) => 30 - bend(x) + 3.2 * Math.sin((x / W) * Math.PI * 6) + 1.4 * Math.sin((x / W) * Math.PI * 17);
 
 interface Sprig {
   /** 가지와 솔잎 전체 */
@@ -105,29 +116,42 @@ function sprig(r: () => number, x: number, y: number, len: number, deg: number, 
   return { d, tips, color, tipColor: tipOf(color), w };
 }
 
+/** 가지가 몸통 폭 밖으로 삐져나가지 않게: 끝점이 한계를 넘으면 좌우를 뒤집어 안쪽으로 향하게 하고, 그래도 넘으면 길이를 줄인다 */
+function fit(x: number, len: number, deg: number): [number, number] {
+  const endX = (l: number, d: number) => x + Math.cos((d * Math.PI) / 180) * l;
+  let d = deg;
+  let l = len;
+  if (endX(l, d) < LO || endX(l, d) > HI) d = 180 - d;
+  for (let i = 0; i < 6 && (endX(l, d) < LO || endX(l, d) > HI); i++) l *= 0.8;
+  return [l, d];
+}
+
 function build() {
   const r = rng(1224);
   const pick = (a: string[]) => a[Math.floor(r() * a.length)];
   const back: Sprig[] = [];
   const mid: Sprig[] = [];
   const front: Sprig[] = [];
-  for (let x = 2; x <= W - 2; x += 3.4) {
+  for (let x = X0 + 2; x <= X1 - 2; x += 3.4) {
     const y = lineY(x) - 3 + (r() - 0.5) * 7;
-    back.push(sprig(r, x, y, 20 + r() * 11, 15 + r() * 150, pick(GREENS_BACK), 0.95));
+    const [l, d] = fit(x, 20 + r() * 11, 15 + r() * 150);
+    back.push(sprig(r, x, y, l, d, pick(GREENS_BACK), 0.95));
   }
-  for (let x = 1; x <= W - 1; x += 3.6) {
+  for (let x = X0 + 1; x <= X1 - 1; x += 3.6) {
     const y = lineY(x) - 3 + (r() - 0.5) * 8;
-    mid.push(sprig(r, x, y, 18 + r() * 11, 10 + r() * 170, pick(GREENS_MID), 0.9));
+    const [l, d] = fit(x, 18 + r() * 11, 10 + r() * 170);
+    mid.push(sprig(r, x, y, l, d, pick(GREENS_MID), 0.9));
   }
-  for (let x = 3; x <= W - 3; x += 3.8) {
+  for (let x = X0 + 3; x <= X1 - 3; x += 3.8) {
     const y = lineY(x) - 3 + (r() - 0.5) * 9;
-    front.push(sprig(r, x, y, 16 + r() * 12, -15 + r() * 210, pick(GREENS_FRONT), 0.85));
+    const [l, d] = fit(x, 16 + r() * 12, -15 + r() * 210);
+    front.push(sprig(r, x, y, l, d, pick(GREENS_FRONT), 0.85));
   }
 
   // 작은 전구: 크기는 모두 같게, 많이 · 고르게. 가지 영역 전체에 흩어 놓고 밝기만 조금씩 다르게
   const N_LIGHT = 92;
   const lights = Array.from({ length: N_LIGHT }, (_, i) => {
-    const x = 4 + (i * (W - 8)) / (N_LIGHT - 1) + (r() - 0.5) * 4;
+    const x = X0 + 6 + (i * (X1 - X0 - 12)) / (N_LIGHT - 1) + (r() - 0.5) * 4;
     const wave = Math.sin(i * 2.399) * 9; // 황금각 간격으로 위아래에 고르게 퍼진다
     return {
       x,
@@ -174,7 +198,7 @@ export default function Garland() {
       <Layer list={G.back} />
 
       {/* 전구 줄 */}
-      <path d={`M0 ${lineY(0) + 3}${Array.from({ length: 73 }, (_, i) => `L${(i + 1) * 5} ${(lineY((i + 1) * 5) + 3).toFixed(1)}`).join("")}`} fill="none" stroke="#050806" strokeWidth="0.9" opacity="0.85" />
+      <path d={`M${X0} ${lineY(X0) + 3}${Array.from({ length: Math.ceil((X1 - X0) / 5) }, (_, i) => `L${Math.min(X1, X0 + (i + 1) * 5)} ${(lineY(Math.min(X1, X0 + (i + 1) * 5)) + 3).toFixed(1)}`).join("")}`} fill="none" stroke="#050806" strokeWidth="0.9" opacity="0.85" />
 
       <Layer list={G.mid} />
       <Layer list={G.front} />

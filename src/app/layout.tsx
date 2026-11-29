@@ -6,6 +6,8 @@ import "./globals.css";
 const en = Questrial({ variable: "--font-en", subsets: ["latin"], weight: "400" });
 
 export const metadata: Metadata = {
+  // 링크 미리보기(썸네일) 이미지 주소의 기준. 도메인을 바꾸면 여기도 같이 바꾼다
+  metadataBase: new URL("https://repo-ivory-two.vercel.app"),
   title: "Photos",
   description: "step behind the curtain for a black-and-white photobooth. photos stay on your device.",
   openGraph: { title: "Photos", description: "step behind the curtain for a black-and-white photobooth" },

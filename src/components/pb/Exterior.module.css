@@ -74,7 +74,7 @@
 
 /* ── 조명 간판: 알루미늄 상자 + 안에서 불이 들어오는 아크릴 */
 .sign {
-  left: 16px;
+  left: 26px;
   top: 58px;
   width: 256px;
   height: 56px;
@@ -124,8 +124,10 @@
 }
 .signFace strong {
   position: static;
-  /* 쓸 수 있는 가장 얇은 굵기(400) */
+  /* 폰트(Questrial)는 굵은 글꼴이 없어서, 글자 색과 같은 얇은 외곽선으로 살짝 도톰하게 한다 */
   font-weight: 400;
+  -webkit-text-stroke: 0.7px currentColor;
+  paint-order: stroke fill;
   font-size: 25px;
   line-height: 1;
   letter-spacing: 4.4px;
@@ -303,9 +305,9 @@
 
 /* ── 배출구 위의 작은 금속 표지판: 실제 인화 화면의 명판과 같은 모양 */
 .plate {
-  left: 44px;
+  left: 51px;
   top: 152px;
-  width: 48px;
+  width: 34px;
   height: 22px;
   display: grid;
   place-items: center;
@@ -341,7 +343,10 @@
   display: block;
   font-style: normal;
   color: #141516;
+  /* 중간 굵기: 얇은 외곽선으로 살짝만 도톰하게 */
   font-weight: 400;
+  -webkit-text-stroke: 0.85px #141516;
+  paint-order: stroke fill;
   font-size: 14.4px;
   line-height: 1.25;
   letter-spacing: 0.06em;
@@ -714,14 +719,6 @@
 
 /* 크롬 밑판 위의 곡면 명암(매끈한 그라데이션) */
 .kickShade {
-  /* 휘어 오르는 만큼 위로 22px 늘린 상자(92px). 보이는 모양은 clip-path가 정한다 */
-  top: 366px;
-  height: 92px;
-  pointer-events: none;
-}
-
-/* ── 크롬 밑판: 문 양옆. 휘어진 거울 크롬이라 주변(하늘 · 지평선 · 바닥)이 비치고, 모서리는 둥글게 돈다 */
-.kick {
   /* 가로선이 양옆에서 위로 휘어 오르므로, 밑판 상자를 그만큼(22px) 위로 늘려 두고 clip-path로 곡선 모양만 남긴다 */
   top: 366px;
   height: 92px;
@@ -740,11 +737,19 @@
 .edgeFade {
   top: 0;
   bottom: 0;
+  width: 9px;
+  pointer-events: none;
   background: linear-gradient(90deg, #000 0%, #000 22%, rgba(0, 0, 0, 0.8) 45%, rgba(0, 0, 0, 0) 100%);
 }
 .edgeFade[data-r="true"] {
   background: linear-gradient(270deg, #000 0%, #000 22%, rgba(0, 0, 0, 0.8) 45%, rgba(0, 0, 0, 0) 100%);
-  width: 9px;
+}
+
+/* ── 크롬 밑판: 문 양옆. 휘어진 거울 크롬이라 주변(하늘 · 지평선 · 바닥)이 비치고, 모서리는 둥글게 돈다 */
+.kick {
+  /* 휘어 오르는 만큼 위로 22px 늘린 상자(92px). 보이는 모양은 clip-path가 정한다 */
+  top: 366px;
+  height: 92px;
   background:
     /* 세로 방향의 광택 줄기(왼쪽 위에서 오는 빛) */
     linear-gradient(90deg, transparent 0 16%, rgba(255, 255, 255, 0.55) 20%, rgba(255, 255, 255, 0.08) 27%, transparent 34%, transparent 70%, rgba(255, 255, 255, 0.22) 78%, transparent 86%),

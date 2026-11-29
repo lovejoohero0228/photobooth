@@ -49,8 +49,8 @@ export default function Exterior({ open, out, latest, total, onEnter, onAlbum }:
               <strong className="f-sign">PHOTOBOOTH</strong>
             </div>
           </div>
-          <i className={css.post} style={{ left: 38 }} />
-          <i className={css.post} style={{ left: 243 }} />
+          <i className={css.post} style={{ left: 48 }} />
+          <i className={css.post} style={{ left: 253 }} />
 
           {/* 지붕 띠, 그 위에 크리스마스 가랜드 */}
           <div className={css.fascia} />
@@ -68,9 +68,9 @@ export default function Exterior({ open, out, latest, total, onEnter, onAlbum }:
               <i />
               <i />
               <span className={css.txt}>
-                <em>PHOTOS</em>
-                <em>DELIVERED</em>
-                <em>HERE</em>
+                <em>photos</em>
+                <em>delivered</em>
+                <em>here</em>
               </span>
             </div>
 

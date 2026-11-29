@@ -79,6 +79,9 @@
     0 4px 7px rgba(0, 0, 0, 0.5);
   color: #141516;
   font-weight: 400;
+  /* 폰트에 굵은 글꼴이 없어서, 같은 색의 얇은 외곽선으로 글자를 도톰하게 만든다 */
+  -webkit-text-stroke: 0.7px #141516;
+  paint-order: stroke fill;
   font-size: 18px;
   line-height: 1.22;
   letter-spacing: 0.08em;

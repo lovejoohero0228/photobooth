@@ -15,7 +15,8 @@ function sourceSize(src: Source) {
 }
 
 /** 소스 가운데를 칸 비율로 잘라(object-fit: cover와 같은 계산) 색 그대로 옮긴 컷 */
-export function rawCut(src: Source, zoom = 1): HTMLCanvasElement {
+/** mirror: 전면 카메라처럼 좌우를 뒤집어 저장한다. 촬영 중 미리보기가 거울이라, 찍힌 사진도 보던 모습 그대로 나오게 한다 */
+export function rawCut(src: Source, zoom = 1, mirror = false): HTMLCanvasElement {
   const { w: sw, h: sh } = sourceSize(src);
   let cw = sw;
   let ch = sw / CUT_ASPECT;
@@ -31,7 +32,10 @@ export function rawCut(src: Source, zoom = 1): HTMLCanvasElement {
   out.height = Math.round(CELL_PX / CUT_ASPECT);
   const ctx = out.getContext("2d", { willReadFrequently: true })!;
   ctx.imageSmoothingQuality = "high";
-  // 저장본은 좌우 반전하지 않는다 (미리보기만 거울)
+  if (mirror) {
+    ctx.translate(out.width, 0);
+    ctx.scale(-1, 1);
+  }
   ctx.drawImage(src, (sw - cw) / 2, (sh - ch) / 2, cw, ch, 0, 0, out.width, out.height);
   return out;
 }

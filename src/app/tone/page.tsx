@@ -119,7 +119,7 @@ export default function TonePage() {
         {state !== "ready" && <p style={{ position: "absolute", inset: 0, display: "grid", placeItems: "center", fontSize: 13, padding: 16, textAlign: "center" }}>{error ?? "starting camera…"}</p>}
       </div>
       <div style={{ display: "flex", justifyContent: "center", gap: 22, margin: "8px 0 18px" }}>
-        <button disabled={state !== "ready"} onClick={() => videoRef.current && setRaw(rawCut(videoRef.current, zoom))} style={{ ...btn, color: "#d9bf72", opacity: state === "ready" ? 1 : 0.4 }}>
+        <button disabled={state !== "ready"} onClick={() => videoRef.current && setRaw(rawCut(videoRef.current, zoom, true))} style={{ ...btn, color: "#d9bf72", opacity: state === "ready" ? 1 : 0.4 }}>
           capture
         </button>
         <button onClick={() => file.current?.click()} style={btn}>

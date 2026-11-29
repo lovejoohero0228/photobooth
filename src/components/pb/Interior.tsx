@@ -147,7 +147,7 @@ export default function Interior({ leaving, onExit, onDone, initial }: Props) {
       setCount(null);
       setFlash((f) => f + 1);
       const tone = getTone();
-      const canvas = developRaw(await prepareRaw(rawCut(v, zoom), tone), tone);
+      const canvas = developRaw(await prepareRaw(rawCut(v, zoom, true), tone), tone);
       const shot = { canvas, url: canvas.toDataURL("image/jpeg", 0.72) };
       taken.push(shot);
       setShots([...taken]);

@@ -14,17 +14,14 @@ interface Props {
   /** 문 안으로 빨려 들어가며 사라지는 중 */
   out: boolean;
   /** 가장 최근 사진(배출구에 꽂혀 보인다) */
-  latest?: string;
-  total: number;
   onEnter: () => void;
-  onAlbum: () => void;
 }
 
 const PLEATS = 12;
 // 커튼 밑단: 주름마다 살짝 들쭉날쭉
 const HEM = `polygon(0 0, 100% 0, ${Array.from({ length: PLEATS * 2 + 1 }, (_, i) => `${100 - (i * 100) / (PLEATS * 2)}% ${i % 2 ? 98.4 + (i % 3) * 0.3 : 100}%`).join(", ")})`;
 
-export default function Exterior({ open, out, latest, total, onEnter, onAlbum }: Props) {
+export default function Exterior({ open, out, onEnter }: Props) {
   const fit = useRef<HTMLDivElement>(null);
   const [scale, setScale] = useState(0);
 
@@ -76,8 +73,6 @@ export default function Exterior({ open, out, latest, total, onEnter, onAlbum }:
 
             <div className={css.slot}>
               <div className={css.recess}>
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                {latest && <img src={latest} alt="" />}
                 <i className={css.handle} />
               </div>
             </div>
@@ -117,7 +112,6 @@ export default function Exterior({ open, out, latest, total, onEnter, onAlbum }:
           </div>
 
           <button className={css.hitDoor} onClick={onEnter} disabled={open} aria-label="open the curtain and step inside" />
-          <button className={css.hitSlot} onClick={onAlbum} disabled={open || total === 0} aria-label={`view ${total} saved ${total === 1 ? "photo" : "photos"}`} />
         </div>
       </div>
     </div>

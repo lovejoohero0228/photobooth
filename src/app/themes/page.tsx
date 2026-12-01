@@ -3,7 +3,7 @@
 // 테마 갤러리 (/themes): 저장해 둔 테마 전부와, 어울리는 배경 + 반짝이 조합 제안을 한눈에 본다.
 // 제안은 "save"로 내 테마에 담고, /fx 에서 다듬은 뒤 publish 하면 앱에 고정된다.
 import { useEffect, useMemo, useState } from "react";
-import { BACKDROPS, composeStory, composeStrip, developRaw, EFFECTS, type FxEntry, type Ratio } from "@/lib/develop";
+import { composeStory, composeStrip, developRaw, EFFECTS, type FxEntry, type Ratio } from "@/lib/develop";
 import { DEFAULT_AMOUNTS, type FxConfig } from "@/lib/fx";
 import { getFrame } from "@/lib/frames";
 import { makeSamplePhotos } from "@/lib/samples";

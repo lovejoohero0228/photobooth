@@ -428,16 +428,6 @@
   box-shadow: 0 2px 2px rgba(0, 0, 0, 0.7);
 }
 
-.recess img {
-  left: 4px;
-  bottom: 2px;
-  width: calc(100% - 8px);
-  max-height: calc(100% - 6px);
-  object-fit: cover;
-  object-position: bottom;
-  box-shadow: 0 0 3px #000;
-}
-
 /* ── 문 */
 .door {
   left: 136px;
@@ -826,8 +816,7 @@
 }
 
 /* ── 터치 영역 */
-.hitDoor,
-.hitSlot {
+.hitDoor {
   border-radius: 4px;
 }
 .hitDoor {
@@ -836,13 +825,6 @@
   width: 140px;
   height: 448px;
 }
-.hitSlot {
-  left: 58px;
-  top: 304px;
-  width: 52px;
-  height: 130px;
-}
-.hitDoor:disabled,
-.hitSlot:disabled {
+.hitDoor:disabled {
   cursor: default;
 }

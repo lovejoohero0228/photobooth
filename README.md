@@ -2,7 +2,7 @@
 
 연말 흑백 빈티지 포토부스 웹. 커튼을 열고 들어가 6장을 찍고, 마음에 드는 컷을 골라 얇은 검정 프레임 사진으로 인화한 뒤, 사진 배경 위에 올려 **인스타 피드(3:4) · 스토리(9:16)** 이미지로 저장합니다. 은은한 얼굴·피부 보정과 톤 조정이 들어 있습니다.
 
-**서버가 없습니다.** 사진은 기기 밖으로 나가지 않고, 각자 브라우저(IndexedDB)에만 저장됩니다. 얼굴 인식 모델도 기기 안에서 실행됩니다.
+**서버가 없습니다.** 사진은 기기 밖으로 나가지 않고, 앱이 따로 저장해 두지도 않습니다(화면에서 `save`를 눌렀을 때만 파일로 나갑니다). 얼굴 인식 모델도 기기 안에서 실행됩니다.
 
 - Next.js 16 (App Router) · React 19 · TypeScript
 - 카메라: `getUserMedia`(HTTPS 필수) · 합성과 보정: Canvas · 얼굴 인식: MediaPipe Face Landmarker(wasm)
@@ -26,7 +26,7 @@ npm run dev -- -p 3123
 
 ### 1. 부스 밖 — `enter`
 
-커튼의 `enter` 쪽지를 누르면 커튼이 걷히고 문 안으로 들어갑니다. 상단 간판은 네온처럼 깜빡이고, 가랜드의 작은 전구도 반짝입니다. 사진을 찍은 뒤에는 왼쪽 배출구에 최근 사진이 꽂혀 보이고, 누르면 보관함(my photos)이 열립니다.
+커튼의 `enter` 쪽지를 누르면 커튼이 걷히고 문 안으로 들어갑니다. 상단 간판은 네온처럼 깜빡이고, 가랜드의 작은 전구도 반짝입니다.
 
 <img src="docs/screenshots/01-outside.jpg" width="260" alt="부스 외관" />
 
@@ -162,7 +162,6 @@ Questrial은 Next.js의 `next/font/google`로 빌드 때 받아 우리 서버에
 | `src/components/pb/Garland.tsx` · `BoothSides.tsx` · `Floor.tsx` | 가랜드와 전구, 둥근 옆면 곡면, 체커보드 바닥 |
 | `src/components/pb/Interior.tsx` | 부스 안: 촬영(카운트다운·플래시·배율), 레이아웃·컷 고르기 |
 | `src/components/pb/Delivery.tsx` | 인화, 배경·옵션 선택, 저장 |
-| `src/components/pb/Album.tsx` | 기기 안 보관함 |
 | `src/components/camera/useCamera.ts` | 카메라 스트림 · 확대 배율 · 토치 |
 | `src/app/tone/page.tsx` | `/tone` 보정 실험 페이지 |
 | `src/lib/frames.ts` | 레이아웃(인화지 모양)과 배경 위 크기 정의 |
@@ -171,7 +170,6 @@ Questrial은 Next.js의 `next/font/google`로 빌드 때 받아 우리 서버에
 | `src/lib/beauty.ts` | 피부 매끈하게 · 빛번짐 · 그늘 밝히기 |
 | `src/lib/face.ts` | 얼굴 인식, 얼굴 모양 비틀기, 피부·눈 부분 보정 |
 | `src/lib/samples.ts` | 샘플 컷(그린 얼굴) |
-| `src/lib/strips.ts` | 기기 안 저장소 (IndexedDB) |
 | `scripts/copy-mediapipe.mjs` | 설치 후 wasm을 `public/mediapipe/wasm`으로 복사 |
 | `public/bg/` · `public/mediapipe/` | 배경 사진 · 얼굴 인식 모델 |
 | `archive/v1/` | 이전 버전 화면. 빌드에서 제외 |

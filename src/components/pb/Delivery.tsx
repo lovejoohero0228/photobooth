@@ -325,7 +325,8 @@ export default function Delivery({ url, blob, cuts, frame, w, h, leaving, onAgai
                 </button>
               );
             })}
-            {BACKDROPS.map((b) => (
+            {/* 테마가 이미 쓰는 배경은 일반 배경 목록에서 뺀다(중복 방지) */}
+            {BACKDROPS.filter((b) => !themes.some((t) => t.bg === b.key)).map((b) => (
               <button key={b.key} role="radio" aria-checked={backdrop === b.key} data-on={backdrop === b.key} onClick={() => void choose(b.key)}>
                 <i data-kind="photo" style={{ backgroundImage: `url(${b.src})` }} />
                 {b.name}

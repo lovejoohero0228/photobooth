@@ -58,10 +58,12 @@ export interface Tone {
   contour: number;
   /** 잡티 지우기 (0~1) */
   blemish: number;
+  /** 잡티·붉은기 정리, 고급 (0~1): 주파수 분리로 작은 점과 붉은기만 지우고 피부 결은 살린다 */
+  spots: number;
 }
 
 /** 이전 톤 (비교용으로 남겨 둔다) */
-const PREVIOUS_TONE: Tone = { gain: 1, gamma: 1, contrast: 1.38, offset: 8, vignette: 0.5, grain: 24, saturation: 0, warmth: 1, smooth: 0, glow: 0, lift: 0, slim: 0, eyes: 0, nose: 0, chin: 0, faceLen: 0, forehead: 0, smile: 0, lips: 0, eyeDist: 0, brows: 0, underEye: 0, eyeBright: 0, teeth: 0, shine: 0, contour: 0, blemish: 0 };
+const PREVIOUS_TONE: Tone = { gain: 1, gamma: 1, contrast: 1.38, offset: 8, vignette: 0.5, grain: 24, saturation: 0, warmth: 1, smooth: 0, glow: 0, lift: 0, slim: 0, eyes: 0, nose: 0, chin: 0, faceLen: 0, forehead: 0, smile: 0, lips: 0, eyeDist: 0, brows: 0, underEye: 0, eyeBright: 0, teeth: 0, shine: 0, contour: 0, blemish: 0, spots: 0 };
 
 /** 지금 쓰는 톤: 직접 찾은 최적값 (흑백, 대비 있는 톤에 약한 얼굴 보정) */
 export const DEFAULT_TONE: Tone = {
@@ -92,10 +94,11 @@ export const DEFAULT_TONE: Tone = {
   shine: 0.03,
   contour: 0,
   blemish: 0.13,
+  spots: 0,
 };
 
 /** 얼굴을 찾아서 처리해야 하는 값들 */
-export const FACE_KEYS: (keyof Tone)[] = ["slim", "eyes", "nose", "chin", "faceLen", "forehead", "smile", "lips", "eyeDist", "brows", "underEye", "eyeBright", "teeth", "shine", "contour", "blemish"];
+export const FACE_KEYS: (keyof Tone)[] = ["slim", "eyes", "nose", "chin", "faceLen", "forehead", "smile", "lips", "eyeDist", "brows", "underEye", "eyeBright", "teeth", "shine", "contour", "blemish", "spots"];
 
 /** 얼굴 인식이 필요한 효과가 하나라도 켜져 있는가 */
 export function hasFaceFx(t: Tone): boolean {
@@ -154,6 +157,7 @@ export const TONE_CONTROLS: { group: string; items: { key: keyof Tone; label: st
       { key: "shine", label: "reduce shine", min: 0, max: 1, step: 0.01 },
       { key: "contour", label: "contour", min: 0, max: 1, step: 0.01 },
       { key: "blemish", label: "blemish remove", min: 0, max: 1, step: 0.01 },
+      { key: "spots", label: "spots & redness (advanced)", min: 0, max: 1, step: 0.01 },
     ],
   },
 ];

@@ -63,6 +63,13 @@ const EYE_POLY = [
   [33, 246, 161, 160, 159, 158, 157, 173, 133, 155, 154, 153, 145, 144, 163, 7],
   [362, 398, 384, 385, 386, 387, 388, 466, 263, 249, 390, 373, 374, 380, 381, 382],
 ];
+/** 얼굴 윤곽(타원), 눈썹, 바깥 입술 — 피부 마스크용 */
+const FACE_OVAL = [10, 338, 297, 332, 284, 251, 389, 356, 454, 323, 361, 288, 397, 365, 379, 378, 400, 377, 152, 148, 176, 149, 150, 136, 172, 58, 132, 93, 234, 127, 162, 21, 54, 103, 67, 109];
+const BROWS = [
+  [70, 63, 105, 66, 107, 55, 65, 52, 53, 46],
+  [300, 293, 334, 296, 336, 285, 295, 282, 283, 276],
+];
+const OUTER_LIPS = [61, 146, 91, 181, 84, 17, 314, 405, 321, 375, 291, 409, 270, 269, 267, 0, 37, 39, 40, 185];
 const INNER_LIPS = [78, 191, 80, 81, 82, 13, 312, 311, 310, 415, 308, 324, 318, 402, 317, 14, 87, 178, 88, 95];
 
 interface Op {
@@ -276,7 +283,7 @@ const poly = (ctx: CanvasRenderingContext2D, pts: { x: number; y: number }[]) =>
 
 /** 눈 밑 · 눈 · 치아 · 번들거림 · 잡티 · 윤곽. 랜드마크는 비틀기 전 원본 기준이라 비틀기보다 먼저 적용한다 */
 export function retouchFaces(src: HTMLCanvasElement, faces: Face[], t: Tone): HTMLCanvasElement {
-  const need = t.underEye > 0 || t.eyeBright > 0 || t.teeth > 0 || t.shine > 0 || t.contour > 0 || t.blemish > 0;
+  const need = t.underEye > 0 || t.eyeBright > 0 || t.teeth > 0 || t.shine > 0 || t.contour > 0 || t.blemish > 0 || t.spots > 0;
   if (!faces.length || !need) return src;
   const w = src.width;
   const h = src.height;
@@ -293,9 +300,69 @@ export function retouchFaces(src: HTMLCanvasElement, faces: Face[], t: Tone): HT
   const shineM = t.shine > 0 ? maskOf(w, h, (c) => faces.forEach((f) => { const g = geo(f, w, h); const a = g.P(10); const b = g.P(168); ellipse(c, (a.x + b.x) / 2, (a.y + b.y) / 2, 0.2 * g.faceW, 0.5 * Math.hypot(a.x - b.x, a.y - b.y)); const n = g.P(4); ellipse(c, n.x, n.y, 0.09 * g.faceW, 0.13 * g.faceW); }), fe * 2) : null;
   const blemM = t.blemish > 0 ? maskOf(w, h, (c) => faces.forEach((f) => { const g = geo(f, w, h); for (const i of [50, 280]) { const p = g.P(i); ellipse(c, p.x, p.y + 0.03 * g.faceH, 0.17 * g.faceW, 0.13 * g.faceW); } const a = g.P(10); const b = g.P(168); ellipse(c, (a.x + b.x) / 2, (a.y + b.y) / 2, 0.2 * g.faceW, 0.5 * Math.hypot(a.x - b.x, a.y - b.y)); const ch = g.P(152); ellipse(c, ch.x, ch.y - 0.07 * g.faceH, 0.14 * g.faceW, 0.07 * g.faceH); }), fe * 2) : null;
 
+  // 피부 전체 마스크(얼굴 윤곽 안쪽, 눈 · 눈썹 · 입술 제외). 가장자리는 부드럽게
+  const skinM = t.spots > 0
+    ? maskOf(
+        w,
+        h,
+        (c) =>
+          faces.forEach((fc) => {
+            const g = geo(fc, w, h);
+            poly(c, FACE_OVAL.map((i) => g.P(i)));
+            c.fillStyle = "#000";
+            EYE_POLY.forEach((ids) => poly(c, ids.map((i) => g.P(i))));
+            BROWS.forEach((ids) => poly(c, ids.map((i) => g.P(i))));
+            poly(c, OUTER_LIPS.map((i) => g.P(i)));
+            c.fillStyle = "#fff";
+          }),
+        fe * 1.5,
+      )
+    : null;
+
   const img = ctx.getImageData(0, 0, w, h);
   const d = img.data;
   const n = w * h;
+
+  if (skinM) {
+    // 주파수 분리: 작은 반지름의 흐림(저주파)을 만들고, 주변(큰 반지름)보다 어둡거나 붉은 곳만 점수를 매겨 저주파 색으로 메운다.
+    // 점수가 낮은 곳(윤곽 · 피부결)은 거의 건드리지 않아 질감이 남는다
+    const R = new Float32Array(n);
+    const G = new Float32Array(n);
+    const B = new Float32Array(n);
+    const L = new Float32Array(n);
+    const RD = new Float32Array(n);
+    for (let i = 0, j = 0; i < n; i++, j += 4) {
+      R[i] = d[j];
+      G[i] = d[j + 1];
+      B[i] = d[j + 2];
+      L[i] = 0.299 * d[j] + 0.587 * d[j + 1] + 0.114 * d[j + 2];
+      RD[i] = d[j] - (d[j + 1] + d[j + 2]) / 2;
+    }
+    const r1 = Math.max(2, Math.round(w * 0.011));
+    const r2 = Math.max(4, Math.round(w * 0.03));
+    const lR = boxBlur(R, w, h, r1);
+    const lG = boxBlur(G, w, h, r1);
+    const lB = boxBlur(B, w, h, r1);
+    const L2 = boxBlur(L, w, h, r2);
+    const RD2 = boxBlur(RD, w, h, r2);
+    const k = t.spots;
+    for (let i = 0, j = 0; i < n; i++, j += 4) {
+      const m = skinM[i];
+      if (m <= 0.01) continue;
+      const dark = Math.min(1, Math.max(0, (L2[i] - L[i] - 3) / 12));
+      const red = Math.min(1, Math.max(0, (RD[i] - RD2[i] - 4) / 14));
+      const score = Math.min(1, (dark * 0.75 + red * 0.9) * 1.4);
+      // 큰 점일수록 강하게, 작은 점은 약하게: 저주파(작은 반지름 흐림)와 많이 다르면 윤곽이라 덜 지운다
+      const edge = Math.exp(-(((L[i] - (0.299 * lR[i] + 0.587 * lG[i] + 0.114 * lB[i])) / 26) ** 2));
+      const wgt = m * k * score * (0.55 + 0.45 * edge);
+      // 점·붉은기를 지운 뒤에도 남는 미세한 결을 아주 조금 눌러 매끈하게(피부결은 70% 남긴다)
+      const soft = m * k * 0.28 * edge;
+      const a = Math.min(1, wgt + soft);
+      d[j] = d[j] + (lR[i] - d[j]) * a;
+      d[j + 1] = d[j + 1] + (lG[i] - d[j + 1]) * a;
+      d[j + 2] = d[j + 2] + (lB[i] - d[j + 2]) * a;
+    }
+  }
   let bR: Float32Array | null = null;
   let bG: Float32Array | null = null;
   let bB: Float32Array | null = null;

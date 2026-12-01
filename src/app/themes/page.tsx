@@ -16,13 +16,12 @@ const e = (key: string, cfg: FxConfig = some, seed = 1): FxEntry => ({ key, cfg,
 
 /** 배경과 어울리게 짝지은 제안 */
 const SUGGESTED: { bg: string; effects: FxEntry[]; ratio?: Ratio }[] = [
-  { bg: "red-gingham", effects: [e("gold"), e("xmas")] },
+  { bg: "red-gingham", effects: [e("foil", some, 2)] },
   { bg: "lilac-fabric", effects: [e("pink", some, 3)] },
   { bg: "dusty-blue", effects: [e("blue", few)] },
   { bg: "fir-lights", effects: [e("dec2026")] },
-  { bg: "red-glitter", effects: [e("emb", few)] },
   { bg: "taupe-lace", effects: [e("pink", few, 5), e("dec2026")] },
-  { bg: "indigo-paper", effects: [e("gold", lots, 4), e("xmas")] },
+  { bg: "cream-wrinkled-dots", effects: [e("foil", few)] },
   { bg: "orange-linen", effects: [e("blue", some, 6)] },
 ];
 

@@ -54,17 +54,13 @@ export function loadLocalThemes(): Theme[] {
 
 /** 효과 세트를 이름에 쓸 짧은 말로 */
 const EFFECT_WORD: Record<string, string> = {
-  gold: "gold",
   blue: "blue",
   foil: "foil",
-  jewels: "jewels",
   pink: "pink",
-  emb: "stitch",
   dec2026: "dec 2026",
-  xmas: "xmas",
 };
 
-/** 배경 이름 + 효과 이름으로 지은 이름 (예: "gingham gold xmas"). 같은 이름이 있으면 뒤에 번호를 붙인다 */
+/** 배경 이름 + 효과 이름으로 지은 이름 (예: "wrinkle foil"). 같은 이름이 있으면 뒤에 번호를 붙인다 */
 export function suggestName(t: Pick<Theme, "bg" | "effects">, taken: string[] = []): string {
   const bg = BACKDROPS.find((b) => b.key === t.bg)?.name ?? t.bg;
   const fx = t.effects.map((e) => EFFECT_WORD[e.key] ?? e.key);

@@ -386,15 +386,11 @@ function rng(seed: number) {
 }
 
 /** 배경 위에 흩뿌리는 스티커 세트. 스프라이트는 public/fx/<key>/ (scripts/cut-sprites.mjs로 오린 투명 PNG) */
-export const EFFECTS: { key: string; name: string; /** 스프라이트 기본 폭(px, 1080 기준) */ baseW: number; /** 사진에 붙이는 고정 세트(양 · 배치 설정을 쓰지 않는다): corners = 모서리 두 곳, center = 위 또는 아래 가운데 */ pins?: "corners" | "center" }[] = [
-  { key: "gold", name: "gold", baseW: 46 },
+export const EFFECTS: { key: string; name: string; /** 스프라이트 기본 폭(px, 1080 기준) */ baseW: number; /** 사진 모서리에 붙이는 고정 세트(양 · 배치 설정을 쓰지 않는다) */ pins?: "corners" }[] = [
   { key: "blue", name: "blue", baseW: 34 },
   { key: "foil", name: "foil", baseW: 30 },
-  { key: "jewels", name: "jewels", baseW: 44 },
   { key: "pink", name: "pink", baseW: 46 },
-  { key: "emb", name: "embroidered", baseW: 52 },
   { key: "dec2026", name: "dec 2026", baseW: 0, pins: "corners" },
-  { key: "xmas", name: "merry christmas", baseW: 0, pins: "center" },
 ];
 
 interface SpriteSet {
@@ -561,49 +557,6 @@ async function drawPins(ctx: CanvasRenderingContext2D, SH: number, photo: { w: n
   place(year, L((last.x + last.w) * u, (last.y + last.h) * u), 0.84 * size, 5, 0.4, -1);
 }
 
-/** MERRY는 사진 위쪽 가장자리 가운데에, CHRISTMAS는 아래쪽 가장자리 가운데에 걸쳐 붙인다. 사진과 같이 기울어진다 */
-async function drawCenterPin(ctx: CanvasRenderingContext2D, SH: number, photo: { w: number; h: number }, geo: { frameKey: string; nw: number; nh: number; tilt: boolean }, size: number) {
-  const idx = (await (await fetch("/fx/xmas/index.json")).json()) as { sprites: { f: string; w: number; h: number; ow: number }[] };
-  const load = (f: string) =>
-    new Promise<HTMLImageElement>((res, rej) => {
-      const img = new Image();
-      img.onload = () => res(img);
-      img.onerror = () => rej(new Error("could not open the effect"));
-      img.src = `/fx/xmas/${f}`;
-    });
-  const imgs = await Promise.all(idx.sprites.map((sp) => load(sp.f)));
-  const g = frameGeometry(getFrame(geo.frameKey));
-  const u = CELL_PX;
-  const first = g.cells[0];
-  const last = g.cells[g.cells.length - 1];
-  const s = photo.w / geo.nw;
-  const cellW = first.w * u * s;
-  // 두 장은 원래 글자 크기 비율(ow)을 지킨다: CHRISTMAS가 컷 폭의 약 1.0배
-  const maxOw = Math.max(...idx.sprites.map((sp) => sp.ow));
-  const lx = (first.x * u + (first.w * u) / 2 - geo.nw / 2) * s;
-  const place = (i: number, edgeY: number, up: boolean, rot: number) => {
-    const sp = idx.sprites[i];
-    if (!sp) return;
-    const w = cellW * 1.0 * size * (sp.ow / maxOw);
-    const h = w * (sp.h / sp.w);
-    const ly = (edgeY - geo.nh / 2) * s;
-    // 글자의 3분의 1 정도만 사진 안으로 들어오고 나머지는 사진 밖에 걸친다
-    const cy = up ? ly - h * (0.5 - 0.33) : ly + h * (0.5 - 0.33);
-    ctx.save();
-    ctx.translate(SW / 2, SH / 2);
-    ctx.rotate(((geo.tilt ? -2 : 0) * Math.PI) / 180);
-    ctx.translate(lx, cy);
-    ctx.rotate((rot * Math.PI) / 180);
-    ctx.shadowColor = "rgba(0,0,0,0.4)";
-    ctx.shadowBlur = 8;
-    ctx.shadowOffsetY = 3;
-    ctx.drawImage(imgs[i], -w / 2, -h / 2, w, h);
-    ctx.restore();
-  };
-  place(0, first.y * u, true, -3);
-  place(1, (last.y + last.h) * u, false, 2.5);
-}
-
 /** 한 세트의 스티커들이 놓일 최종 자리와 크기(px, 저장 이미지 좌표). 직접 옮긴 위치(cfg.moves)까지 반영한다 */
 export interface LaidOut {
   i: number;
@@ -636,12 +589,11 @@ export async function stickerBoxes(entry: FxEntry, frameKey: string, ratio: Rati
   return (await layoutSprites(entry.key, SH, storyPhotoSize(nw, nh, frameKey, ratio), entry.cfg, entry.seed, frameKey)).items;
 }
 
-/** 스티커는 모두 사진 위(맨 위 겹)에 그린다. layer "under"는 더 이상 쓰지 않는다 */
 async function drawEffects(ctx: CanvasRenderingContext2D, key: string, SH: number, photo: { w: number; h: number }, layer: "under" | "over", cfg: FxConfig, seed: number, geo: { frameKey: string; nw: number; nh: number; tilt: boolean }) {
   if (layer === "under") return;
   const pinKind = EFFECTS.find((e) => e.key === key)?.pins;
   if (pinKind) {
-    await (pinKind === "center" ? drawCenterPin(ctx, SH, photo, geo, cfg.size) : drawPins(ctx, SH, photo, geo, cfg.size));
+    await drawPins(ctx, SH, photo, geo, cfg.size);
     return;
   }
   const { set, items } = await layoutSprites(key, SH, photo, cfg, seed, geo.frameKey);

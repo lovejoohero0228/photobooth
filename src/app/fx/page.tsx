@@ -298,7 +298,6 @@ export default function FxLab() {
         </div>
       )}
       {pinKind === "corners" && <p style={{ fontSize: 12.5, opacity: 0.6, lineHeight: 1.5, margin: "4px 0" }}>DEC sits on the top-left corner of the photo and 2026 on the bottom-right. only size applies.</p>}
-      {pinKind === "center" && <p style={{ fontSize: 12.5, opacity: 0.6, lineHeight: 1.5, margin: "4px 0" }}>MERRY sits on the top edge of the photo and CHRISTMAS on the bottom edge, both centered. only size applies.</p>}
       {cur &&
         slider
           .filter((s) => !pins || s.key === "size")

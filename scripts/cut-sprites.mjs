@@ -9,16 +9,10 @@ import { fileURLToPath } from "node:url";
 const root = process.env.ROOT ?? path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
 const SETS = [
   // key, 원본 파일, 스프라이트 하나의 최대 길이(px), 스토리 이미지에서의 배율, 최소 면적, T(배경과의 거리 기준), fill(속 빈 곳 메우기), group(모두 한 스프라이트로)
-  { key: "gold", src: "public/effect/_ (35).jpeg", maxSide: 80, scale: 1.25, minArea: 40 },
   { key: "blue", src: "public/effect/0.jpeg", maxSide: 130, scale: 1.0, minArea: 250, T: 12, maxFrac: 0.6, edgeOk: true },
   { key: "foil", src: "public/effect/ESTRELLAS PNG.jpeg", maxSide: 120, scale: 1.0, minArea: 250, T: 18, maxFrac: 0.6, edgeOk: true },
-  { key: "jewels", src: "public/effect/_ (42).jpeg", maxSide: 110, scale: 1.4, minArea: 100, T: 14 },
   { key: "pink", src: "public/effect/_ (43).jpeg", maxSide: 130, scale: 1.2, minArea: 40, T: 14 },
-  // 자수 패치: 큰 8각 별과 노란 반짝이 세 개를 한 세트로
-  { key: "emb", src: ["public/effect/_ (55).jpeg", "public/effect/yellow sparkle embroidered element.jpeg"], maxSide: 130, scale: 1.0, minArea: 600, T: 14, maxFrac: 0.7 },
   // 사진 모서리에 붙이는 두 장: DEC(왼쪽 위), 2026(오른쪽 아래). 각각 한 덩어리로 오린다
-  // 투명 배경 무늬(체크무늬)가 그림에 구워져 있는 이미지: 체크의 두 색을 모두 배경으로 본다(bg2)
-  { key: "xmas", src: "public/effect/Cheerful Christmas Wholesome PNG Sublimation Design Instant Download.jpeg", maxSide: 520, scale: 1, minArea: 100, T: 15, group: true, bg2: true, splitRows: true },
   { key: "dec2026/dec", src: "public/effect/_ (50).jpeg", maxSide: 400, scale: 1, minArea: 100, T: 10, group: true },
   { key: "dec2026/y2026", src: "public/effect/_ (48).jpeg", maxSide: 400, scale: 1, minArea: 100, T: 10, group: true },
 ];

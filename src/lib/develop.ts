@@ -247,7 +247,7 @@ export const BACKDROPS: BackdropDef[] = [
   bg("indigo-paper", "indigo"),
   bg("red-glitter", "glitter"),
   bg("lilac-fabric", "lilac"),
-  bg("red-gingham", "gingham"),
+  bg("moss-paper", "moss"),
 ];
 export type Backdrop = string;
 

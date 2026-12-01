@@ -7,7 +7,7 @@ import { BACKDROPS, composeFlat, composeStory, composeStrip, developRaw, EFFECTS
 import { AMOUNTS, DEFAULT_AMOUNTS, DEFAULT_CFG, loadAmounts, resetAmounts, saveAmount, type Amount, type FxConfig } from "@/lib/fx";
 import { FRAMES, getFrame } from "@/lib/frames";
 import { makeSamplePhotos } from "@/lib/samples";
-import { addTheme, clearLocalThemes, isBuiltin, loadThemes, removeTheme, renameLocalTheme, suggestName, type Theme } from "@/lib/themes";
+import { addTheme, clearLocalThemes, importThemes, isBuiltin, loadThemes, removeTheme, renameLocalTheme, suggestName, type Theme } from "@/lib/themes";
 
 const slider: { key: "count" | "variety" | "over" | "size" | "spread"; label: string; min: number; max: number; step: number }[] = [
   { key: "count", label: "amount", min: 0, max: 120, step: 1 },
@@ -387,6 +387,37 @@ export default function FxLab() {
 
       {/* 테마: 지금의 배경 + 효과(세트 · 설정 · 시드)를 하나로 묶어 고정한다. 저장한 값 그대로 같은 배치가 다시 만들어진다 */}
       <h2 style={{ fontSize: 12, letterSpacing: "0.14em", opacity: 0.55, margin: "22px 0 4px" }}>themes</h2>
+      <div style={{ display: "flex", gap: 18, flexWrap: "wrap" }}>
+        <button
+          style={{ fontSize: 13.5, opacity: 0.8, minHeight: 40 }}
+          onClick={async () => {
+            try {
+              await navigator.clipboard.writeText(JSON.stringify(themes, null, 2));
+              flash(`copied ${themes.length} themes`);
+            } catch {
+              flash("copy failed");
+            }
+          }}
+        >
+          export all (copy json)
+        </button>
+        <button
+          style={{ fontSize: 13.5, opacity: 0.8, minHeight: 40 }}
+          onClick={() => {
+            const text = window.prompt("paste the themes json exported from another address");
+            if (!text) return;
+            try {
+              const n = importThemes(text);
+              setThemes(loadThemes());
+              flash(n ? `imported ${n} themes` : "nothing new to import");
+            } catch {
+              flash("that is not valid themes json");
+            }
+          }}
+        >
+          import (paste json)
+        </button>
+      </div>
       <button
         style={{ fontSize: 15, letterSpacing: "0.08em", minHeight: 46, color: "#d9bf72" }}
         onClick={() => {

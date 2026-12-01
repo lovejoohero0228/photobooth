@@ -100,3 +100,16 @@ export function removeTheme(id: string): Theme[] {
   } catch {}
   return next;
 }
+
+/** 다른 주소(기기)에서 내보낸 테마 목록(JSON)을 이 기기에 합친다. 같은 id는 건너뛴다. 합쳐진 개수를 돌려준다 */
+export function importThemes(json: string): number {
+  const incoming = JSON.parse(json) as Theme | Theme[];
+  const list = Array.isArray(incoming) ? incoming : [incoming];
+  const have = new Set(loadThemes().map((t) => t.id));
+  const add = list.filter((t) => t && t.id && t.bg && Array.isArray(t.effects) && !have.has(t.id));
+  if (!add.length) return 0;
+  try {
+    localStorage.setItem(KEY, JSON.stringify([...readLocal(), ...add]));
+  } catch {}
+  return add.length;
+}

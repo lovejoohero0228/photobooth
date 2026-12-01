@@ -239,18 +239,14 @@ export const BACKDROPS: BackdropDef[] = [
   bg("pink-knit", "knit"),
   bg("orange-linen", "orange"),
   bg("green-cross", "cross"),
-  bg("navy-dots", "navy"),
   bg("red-pink-stripes", "candy"),
   bg("black-cream-dots", "polka"),
   bg("blue-swirl", "swirl"),
   bg("purple-dots", "purple"),
-  bg("wine-velvet", "wine"),
   bg("dusty-blue", "dusty"),
   bg("indigo-paper", "indigo"),
   bg("red-glitter", "glitter"),
   bg("lilac-fabric", "lilac"),
-  bg("sage-paper", "sage"),
-  bg("navy-denim", "denim"),
   bg("red-gingham", "gingham"),
 ];
 export type Backdrop = string;

@@ -86,16 +86,9 @@ npm run dev -- -p 3123
 
 얼굴 효과가 하나라도 켜져 있으면 모델(`public/mediapipe/face_landmarker.task`, 약 3.7MB)과 wasm(약 15MB)을 처음 한 번 내려받고, 모두 0이면 모델을 아예 불러오지 않습니다. 얼굴을 못 찾으면 보정 없이 그대로 둡니다.
 
-### `/tone` — 보정 실험 페이지
+### 실험 페이지는 레포에 없습니다
 
-슬라이더로 값을 직접 만져 보는 페이지입니다. `capture`·`upload`·`sample`로 사진을 불러오면 원본과 결과가 나란히 보입니다.
-
-<img src="docs/screenshots/09-tone-lab.jpg" width="260" alt="톤 실험 페이지" />
-
-- `exact preview`(기본 켬): 부스와 같은 원본 해상도 + 인화지 결로 보여 줍니다. 끄면 빠르지만 부스와 조금 다릅니다.
-- `save as preset`: 현재 값을 `preset 1, 2, 3…`으로 자동 번호를 붙여 저장합니다(이 기기). 목록에서 눌러 불러오고 `✕`로 지웁니다.
-- `use on this device`: 이 기기의 부스가 그 값을 씁니다. `reset`은 기본값으로 되돌립니다.
-- `copy values`: 값을 JSON으로 복사합니다. 모두에게 적용하려면 `DEFAULT_TONE`에 붙여 넣으세요.
+보정 값을 슬라이더로 찾는 페이지(`/tone`), 반짝이 배치를 만지는 페이지(`/fx`), 테마 갤러리(`/themes`)와 테마를 파일로 올리는 개발용 API는 제작자의 로컬 개발 도구라서 레포에 올리지 않습니다(`.gitignore`). 거기서 찾은 값은 코드에 반영합니다: 보정 값은 `src/lib/tone.ts`의 `DEFAULT_TONE`, 테마는 `src/lib/themes.data.json`입니다.
 
 ## 휴대폰에서 테스트
 
@@ -137,6 +130,7 @@ cloudflared tunnel --url http://localhost:3123
 |---|---|
 | 촬영 장수 · 카운트다운 · 인화 대기 · 카메라 배율 | `src/lib/config.ts` |
 | 사진 톤·색감·뷰티·얼굴 보정 기본값 | `src/lib/tone.ts` (`DEFAULT_TONE`) |
+| 테마(배경 + 반짝이) | `src/lib/themes.data.json` |
 | 레이아웃(컷 수)과 배경 위 사진 크기 | `src/lib/frames.ts` (`story`) |
 | 프레임 두께 | `src/lib/frames.ts`의 `PAD` · `GAP` · `FOOT` |
 | 배경 사진 추가·삭제·순서 | `public/bg/`에 파일을 넣고 `src/lib/develop.ts`의 `BACKDROPS` 수정 |
@@ -163,7 +157,6 @@ Questrial은 Next.js의 `next/font/google`로 빌드 때 받아 우리 서버에
 | `src/components/pb/Interior.tsx` | 부스 안: 촬영(카운트다운·플래시·배율), 레이아웃·컷 고르기 |
 | `src/components/pb/Delivery.tsx` | 인화, 배경·옵션 선택, 저장 |
 | `src/components/camera/useCamera.ts` | 카메라 스트림 · 확대 배율 · 토치 |
-| `src/app/tone/page.tsx` | `/tone` 보정 실험 페이지 |
 | `src/lib/frames.ts` | 레이아웃(인화지 모양)과 배경 위 크기 정의 |
 | `src/lib/develop.ts` | 컷 현상, 인화지·배경 합성, 저장·공유 |
 | `src/lib/tone.ts` | 보정 값 정의 · 기본값 · 프리셋 저장 |

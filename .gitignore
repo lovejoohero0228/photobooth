@@ -53,3 +53,9 @@ next-env.d.ts
 /public/effect
 /public/effect_final_ref
 
+
+# 로컬 개발 도구 페이지(보정 · 반짝이 · 테마 실험)와 테마를 파일로 올리는 개발용 API: 레포에 올리지 않는다
+/src/app/tone
+/src/app/fx
+/src/app/themes
+/src/app/api

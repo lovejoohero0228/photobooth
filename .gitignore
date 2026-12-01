@@ -48,3 +48,10 @@ next-env.d.ts
 
 # MediaPipe wasm (postinstall이 node_modules에서 복사)
 /public/mediapipe/wasm
+
+# 효과(반짝이) 원본·최종 참고 이미지: 레포에 올리지 않는다 (잘라 낸 스프라이트는 public/fx)
+/public/effect
+/public/effect_final_ref
+
+# 반짝이 스프라이트: 인터넷에서 가져온 참고 이미지에서 오린 것이라, 출처·이용 조건을 확인하기 전에는 올리지 않는다
+/public/fx

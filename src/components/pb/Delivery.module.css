@@ -50,6 +50,7 @@
   gap: 20px;
   margin-bottom: 70px;
   /* 사진 폭: 4컷이 화면 높이에 들어가는 폭. 어떤 레이아웃이든 같다 */
+  --sw: min(46vw, 190px, calc(56vh / var(--r4, 5.2)));
   --sw: min(46vw, 190px, calc(56dvh / var(--r4, 5.2)));
 }
 
@@ -227,11 +228,13 @@
   }
 }
 /* 저장되는 3:4 이미지의 고정 미리보기 틀. 화면 크기와 상관없이 같은 모양 */
-.stage {
+.stage,
+.stageOver {
   position: absolute;
   z-index: 3;
   left: 50%;
   top: calc(12px + var(--safe-t));
+  height: min(calc(100vh - 296px - var(--safe-t) - var(--safe-b)), calc((100vw - 24px) * 4 / 3));
   height: min(calc(100dvh - 296px - var(--safe-t) - var(--safe-b)), calc((100vw - 24px) * 4 / 3));
   aspect-ratio: 3 / 4;
   transform: translateX(-50%);
@@ -244,11 +247,32 @@
   pointer-events: none;
   transition: opacity 0.4s;
 }
-.root[data-phase="held"] .stage {
+.root[data-phase="held"] .stage,
+.root[data-phase="held"] .stageOver {
   opacity: 1;
 }
+/* 사진 위에 얹는 스티커 틀: 같은 자리 · 같은 크기, 사진(.strip z-index 5)보다 위 */
+.stageOver {
+  z-index: 6;
+  background: none;
+  box-shadow: none;
+}
+.fxLayer {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  animation: fxIn 0.35s ease-out both;
+}
+@keyframes fxIn {
+  from {
+    opacity: 0;
+  }
+}
 /* 스토리용 9:16 */
-.stage[data-ratio="9:16"] {
+.stage[data-ratio="9:16"],
+.stageOver[data-ratio="9:16"] {
+  height: min(calc(100vh - 296px - var(--safe-t) - var(--safe-b)), calc((100vw - 24px) * 16 / 9));
   height: min(calc(100dvh - 296px - var(--safe-t) - var(--safe-b)), calc((100vw - 24px) * 16 / 9));
   aspect-ratio: 9 / 16;
 }

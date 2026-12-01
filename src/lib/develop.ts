@@ -256,7 +256,7 @@ export const FRONT_ORDER = ["cream-wrinkled-dots", "red-glitter", "indigo-paper"
 
 export type Choice = { kind: "theme"; t: Theme } | { kind: "bg"; b: BackdropDef };
 
-/** 선택 줄에 보여 줄 항목들: FRONT_ORDER 순서로 먼저, 나머지 테마, 나머지 배경 순. 테마가 쓰는 배경은 일반 배경으로 다시 나오지 않는다 */
+/** 선택 줄에 보여 줄 항목들: FRONT_ORDER 순서로 먼저, 나머지는 배경 목록 순서(테마가 있는 배경은 테마로). 테마가 쓰는 배경은 일반 배경으로 다시 나오지 않는다 */
 export function orderedChoices(themes: Theme[]): Choice[] {
   const out: Choice[] = [];
   const usedThemes = new Set<string>();
@@ -277,8 +277,15 @@ export function orderedChoices(themes: Theme[]): Choice[] {
       }
     }
   }
-  for (const t of themes) if (!usedThemes.has(t.id)) (out.push({ kind: "theme", t }), usedBg.add(t.bg));
-  for (const b of BACKDROPS) if (!usedBg.has(b.key)) out.push({ kind: "bg", b });
+  // 나머지는 배경 목록 순서대로: 그 배경을 쓰는 테마가 있으면 일반 배경 대신 테마가 그 자리에 놓인다
+  for (const b of BACKDROPS) {
+    if (usedBg.has(b.key)) continue;
+    const ts = themes.filter((t) => t.bg === b.key && !usedThemes.has(t.id));
+    if (ts.length) for (const t of ts) (out.push({ kind: "theme", t }), usedThemes.add(t.id));
+    else out.push({ kind: "bg", b });
+  }
+  // 목록에 없는 배경을 쓰는 테마는 맨 뒤에
+  for (const t of themes) if (!usedThemes.has(t.id)) out.push({ kind: "theme", t });
   return out;
 }
 

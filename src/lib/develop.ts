@@ -242,7 +242,6 @@ export const BACKDROPS: BackdropDef[] = [
   bg("green-cross", "cross"),
   bg("red-pink-stripes", "candy"),
   bg("black-cream-dots", "polka"),
-  bg("blue-swirl", "swirl"),
   bg("dusty-blue", "dusty"),
   bg("indigo-paper", "indigo"),
   bg("red-glitter", "glitter"),

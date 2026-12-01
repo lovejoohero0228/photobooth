@@ -58,11 +58,12 @@
 /* ── 촬영 화면 */
 .cam {
   display: grid;
-  grid-template-rows: auto minmax(0, auto) auto minmax(96px, 1fr);
-  align-content: start;
-  gap: 18px;
+  /* 렌즈 · 액자(남는 높이를 모두 차지) · 옵션 · 표시등 · 버튼. 액자가 남는 만큼만 커지므로 어떤 화면 높이에서도 아래 버튼이 잘리지 않는다 */
+  grid-template-rows: auto minmax(0, 1fr) auto auto auto;
+  gap: 10px;
   min-height: 0;
-  padding-top: 2dvh;
+  padding-top: 1.5vh;
+  padding-top: 1.5dvh;
 }
 .cam[data-hidden="true"] {
   display: none;
@@ -79,8 +80,8 @@
   font-size: 23px;
   font-weight: 400;
   letter-spacing: 0.16em;
-  /* 벽에 붙인 금색 글자 */
-  color: #d9bf72;
+  /* start shooting 버튼과 같은 색 */
+  color: #f3e9d0;
   text-shadow:
     0 1px 0 rgba(255, 244, 200, 0.35),
     0 2px 3px rgba(0, 0, 0, 0.6);
@@ -132,7 +133,8 @@
 }
 
 .stage {
-  container-type: inline-size;
+  /* 가로 · 세로 모두의 크기를 기준으로 삼아(액자 크기를 계산하려고) */
+  container-type: size;
   display: grid;
   place-items: center;
   min-height: 0;
@@ -144,9 +146,10 @@
   position: relative;
   /* content-box: 4:5 비율이 액자 안쪽(영상 자리)에 걸려, 찍히는 컷과 미리보기가 정확히 같은 모양이 된다 */
   box-sizing: content-box;
+  /* 영상 자리의 폭 = min(무대 폭 - 액자 24px, (무대 높이 - 24px) × 0.8). 4:5가 늘 지켜지고, 무대보다 커지지 않는다 */
   width: calc(100% - 24px);
-  max-width: calc((100dvh - 378px) * 0.8);
-  min-width: 196px;
+  /* 컨테이너 단위를 모르는 오래된 브라우저용 대체값 */
+  max-width: calc((100vh - 360px) * 0.8);
   aspect-ratio: 4 / 5;
   padding: 12px;
   background:
@@ -169,6 +172,12 @@
     0 0 0 1px rgba(0, 0, 0, 0.7),
     0 2px 4px rgba(0, 0, 0, 0.8),
     0 18px 38px rgba(0, 0, 0, 0.6);
+}
+@supports (width: 1cqw) {
+  .bezel {
+    width: min(calc(100cqw - 24px), calc((100cqh - 24px) * 0.8));
+    max-width: none;
+  }
 }
 /* 액자 안쪽으로 깊어지는 면 */
 .bezel::before {
@@ -265,18 +274,23 @@
 
 /* 카메라 배율: 화면 아래쪽에 겹쳐 놓는 글자 버튼 */
 .zoom {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 6px;
-  z-index: 4;
+  /* 액자 아래 한 줄. 좁은 화면에서는 줄바꿈 */
   display: flex;
+  flex-wrap: wrap;
   justify-content: center;
-  gap: 6px;
+  align-items: center;
+  gap: 0 4px;
+  transition: opacity 0.2s;
+}
+.zoom[data-off="true"] {
+  visibility: hidden;
+  opacity: 0;
+  pointer-events: none;
 }
 .zoom button {
-  min-width: 44px;
-  min-height: 36px;
+  min-width: 42px;
+  min-height: 38px;
+  padding: 0 4px;
   font-size: 13px;
   font-weight: 400;
   letter-spacing: 0.06em;
@@ -287,7 +301,7 @@
   width: 1px;
   height: 14px;
   align-self: center;
-  margin: 0 8px;
+  margin: 0 6px;
   background: rgba(243, 233, 208, 0.3);
 }
 .zoom button[data-on="true"] {
@@ -324,9 +338,15 @@
 .action {
   display: grid;
   place-items: center;
-  align-self: center;
-  min-height: 96px;
+  align-content: center;
+  /* 시작 화면(버튼 두 개)과 촬영 중(숫자 + 버튼 두 개)의 높이를 같게 해서, 촬영이 시작돼도 액자가 흔들리지 않는다 */
+  min-height: 112px;
   gap: 2px;
+}
+.nowRow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
 }
 /* 프레임 없는 글자 버튼: 넓은 자간, 녹화 점 */
 .start {
@@ -409,8 +429,8 @@
 .count {
   display: grid;
   place-items: center;
-  height: 96px;
-  font-size: 84px;
+  height: 66px;
+  font-size: 60px;
   font-weight: 400;
   line-height: 1;
   color: #f3e9d0;

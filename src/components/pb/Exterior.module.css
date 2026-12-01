@@ -27,6 +27,7 @@
 
 .fit {
   position: relative;
+  height: min(calc(100vh - 44px - var(--safe-t) - var(--safe-b)), calc((100vw - 16px) * 640 / 360));
   height: min(calc(100dvh - 44px - var(--safe-t) - var(--safe-b)), calc((100vw - 16px) * 640 / 360));
   aspect-ratio: 360 / 640;
   /* 문 한가운데를 기준으로 빨려 들어간다 */

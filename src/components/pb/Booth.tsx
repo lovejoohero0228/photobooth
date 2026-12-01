@@ -98,6 +98,11 @@ export default function Booth() {
 
       {album && <Album onClose={() => setAlbum(false)} onChanged={refresh} />}
       <InAppNotice />
+      {/* 가로로 눕힌 휴대폰에서는 화면이 너무 낮아 쓸 수 없어서, 세로로 돌리도록 안내한다 */}
+      <div className="rotate-note" role="alert">
+        <span aria-hidden="true">⟳</span>
+        rotate your phone upright
+      </div>
     </main>
   );
 }

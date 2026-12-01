@@ -27,9 +27,16 @@ export function useCamera() {
     const hw = hwRef.current;
     if (hw) {
       try {
-        await hw.track.applyConstraints({ advanced: [{ zoom: Math.min(hw.max, Math.max(hw.min, hw.min * l)) } as MediaTrackConstraintSet] });
-        setZoom(1);
-        return;
+        const target = Math.min(hw.max, Math.max(hw.min, hw.min * l));
+        await hw.track.applyConstraints({ advanced: [{ zoom: target } as MediaTrackConstraintSet] });
+        // 일부 기기는 제약을 받아 놓고도 실제로는 줌이 바뀌지 않는다: 적용된 값을 확인하고, 안 바뀌었으면 디지털 확대로 대신한다
+        await new Promise((r) => setTimeout(r, 120));
+        const got = (hw.track.getSettings() as MediaTrackSettings & { zoom?: number }).zoom;
+        if (typeof got === "number" && Math.abs(got - target) < Math.max(0.05, target * 0.03)) {
+          setZoom(1);
+          return;
+        }
+        hwRef.current = null;
       } catch {
         hwRef.current = null;
       }
@@ -63,10 +70,26 @@ export function useCamera() {
     setState("starting");
     try {
       stop();
-      let stream = await navigator.mediaDevices.getUserMedia({
-        video: { facingMode: "user", width: { ideal: 1280 }, height: { ideal: 960 } },
-        audio: false,
-      });
+      // 기기마다 받아 주는 제약이 달라서, 까다로운 것부터 느슨한 순서로 시도한다 (OverconstrainedError · 일부 안드로이드 WebView 대비)
+      const attempts: MediaStreamConstraints[] = [
+        { video: { facingMode: "user", width: { ideal: 1280 }, height: { ideal: 960 } }, audio: false },
+        { video: { facingMode: "user" }, audio: false },
+        { video: true, audio: false },
+      ];
+      let stream: MediaStream | null = null;
+      let lastErr: unknown = null;
+      for (const c of attempts) {
+        try {
+          stream = await navigator.mediaDevices.getUserMedia(c);
+          break;
+        } catch (e) {
+          lastErr = e;
+          const n = (e as DOMException)?.name;
+          // 권한 거부는 다시 시도해도 같다
+          if (n === "NotAllowedError" || n === "SecurityError") throw e;
+        }
+      }
+      if (!stream) throw lastErr ?? new Error("no stream");
       // 전면 카메라가 여러 개(예: 광각 + 일반)로 보이는 기기라면 광각이 아닌 쪽을 고른다
       if (window.matchMedia?.("(pointer: coarse)").matches) {
         try {
@@ -112,6 +135,10 @@ export function useCamera() {
       await apply(l);
       const v = videoRef.current;
       if (v) {
+        // iOS Safari: 인라인 재생과 음소거가 필요하다. 속성으로도 한 번 더 지정한다
+        v.muted = true;
+        v.setAttribute("playsinline", "");
+        v.setAttribute("webkit-playsinline", "");
         v.srcObject = stream;
         await new Promise<void>((res) => {
           if (v.readyState >= 1) res();
@@ -127,6 +154,12 @@ export function useCamera() {
       if (name === "NotAllowedError" || name === "SecurityError") {
         setState("denied");
         setError("camera permission is needed. please allow it in your browser settings");
+      } else if (name === "NotFoundError" || name === "DevicesNotFoundError") {
+        setState("error");
+        setError("no camera was found on this device");
+      } else if (name === "NotReadableError" || name === "TrackStartError") {
+        setState("error");
+        setError("the camera is being used by another app. close it and try again");
       } else {
         setState("error");
         setError("could not start the camera");
@@ -144,6 +177,21 @@ export function useCamera() {
     } catch {
       return false;
     }
+  }, []);
+
+  // 앱을 잠깐 나갔다 오거나 전화가 오면 카메라가 멈춘다: 돌아왔을 때 스트림이 죽어 있으면 다시 켠다
+  const startRef = useRef<() => Promise<void>>(async () => {});
+  useEffect(() => {
+    startRef.current = start;
+  }, [start]);
+  useEffect(() => {
+    const onVisible = () => {
+      if (document.visibilityState !== "visible") return;
+      const st = streamRef.current;
+      if (st && st.getVideoTracks().some((t) => t.readyState === "ended")) void startRef.current();
+    };
+    document.addEventListener("visibilitychange", onVisible);
+    return () => document.removeEventListener("visibilitychange", onVisible);
   }, []);
 
   useEffect(() => stop, [stop]);

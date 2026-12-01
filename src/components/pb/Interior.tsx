@@ -275,49 +275,6 @@ export default function Interior({ leaving, onExit, onDone, initial }: Props) {
           <div className={css.bezel}>
             <div className={css.glass}>
               <video ref={videoRef} className={css.video} playsInline muted autoPlay data-on={camReady && !still} style={{ transform: `scale(${-zoom}, ${zoom})` }} />
-              {camReady && phase === "camera" && (
-                <div className={css.zoom} role="radiogroup" aria-label="zoom">
-                  {ZOOM_LEVELS.map((z) => (
-                    <button key={z} role="radio" aria-checked={level === z} data-on={level === z} onClick={() => setLevel(z)}>
-                      {z}x
-                    </button>
-                  ))}
-                  <span aria-hidden="true" className={css.zoomSep} />
-                  {TIMER_OPTIONS.map((t) => (
-                    <button
-                      key={t}
-                      role="radio"
-                      aria-checked={timer === t}
-                      aria-label={`${t} second timer`}
-                      data-on={timer === t}
-                      onClick={() => {
-                        setTimer(t);
-                        try {
-                          localStorage.setItem("pb.timer", String(t));
-                        } catch {}
-                      }}
-                    >
-                      {t}s
-                    </button>
-                  ))}
-                  <span aria-hidden="true" className={css.zoomSep} />
-                  <button
-                    role="switch"
-                    aria-label={hasTorch ? "flash (camera flash)" : "flash (screen flash)"}
-                    aria-checked={flashOn}
-                    data-on={flashOn}
-                    onClick={() => {
-                      const next = !flashOn;
-                      setFlashOn(next);
-                      try {
-                        localStorage.setItem("pb.flash", next ? "1" : "0");
-                      } catch {}
-                    }}
-                  >
-                    flash {flashOn ? "on" : "off"}
-                  </button>
-                </div>
-              )}
               {/* eslint-disable-next-line @next/next/no-img-element */}
               {still && <img className={css.still} src={still} alt="" />}
               {camState === "starting" && <p className={css.msg}>starting camera…</p>}
@@ -330,6 +287,49 @@ export default function Interior({ leaving, onExit, onDone, initial }: Props) {
               )}
             </div>
           </div>
+        </div>
+
+        {/* 촬영 옵션(배율 · 타이머 · 플래시): 영상 위에 겹치지 않고 액자 아래 한 줄로 둔다. 좁은 화면에서는 줄바꿈하고, 촬영 중에는 자리만 지키고 숨긴다(높이가 흔들리지 않게) */}
+        <div className={css.zoom} data-off={!(camReady && phase === "camera")} role="group" aria-label="camera options">
+            {ZOOM_LEVELS.map((z) => (
+              <button key={z} role="radio" aria-checked={level === z} data-on={level === z} onClick={() => setLevel(z)}>
+                {z}x
+              </button>
+            ))}
+            <span aria-hidden="true" className={css.zoomSep} />
+            {TIMER_OPTIONS.map((t) => (
+              <button
+                key={t}
+                role="radio"
+                aria-checked={timer === t}
+                aria-label={`${t} second timer`}
+                data-on={timer === t}
+                onClick={() => {
+                  setTimer(t);
+                  try {
+                    localStorage.setItem("pb.timer", String(t));
+                  } catch {}
+                }}
+              >
+                {t}s
+              </button>
+            ))}
+            <span aria-hidden="true" className={css.zoomSep} />
+            <button
+              role="switch"
+              aria-label={hasTorch ? "flash (camera flash)" : "flash (screen flash)"}
+              aria-checked={flashOn}
+              data-on={flashOn}
+              onClick={() => {
+                const next = !flashOn;
+                setFlashOn(next);
+                try {
+                  localStorage.setItem("pb.flash", next ? "1" : "0");
+                } catch {}
+              }}
+            >
+              flash {flashOn ? "on" : "off"}
+            </button>
         </div>
 
         <div className={css.dots} aria-label={`${shots.length} of ${SHOTS} shots taken`}>
@@ -345,12 +345,14 @@ export default function Interior({ leaving, onExit, onDone, initial }: Props) {
               <span className={css.count} aria-live="assertive">
                 {count !== null && <b key={`${shots.length}-${count}`}>{count}</b>}
               </span>
-              <button className={css.now} disabled={count === null} onClick={() => skipRef.current?.()}>
-                shoot now
-              </button>
-              <button className={css.restart} onClick={restart}>
-                ↺ restart
-              </button>
+              <div className={css.nowRow}>
+                <button className={css.now} disabled={count === null} onClick={() => skipRef.current?.()}>
+                  shoot now
+                </button>
+                <button className={css.restart} onClick={restart}>
+                  ↺ restart
+                </button>
+              </div>
             </>
           ) : (
             <>

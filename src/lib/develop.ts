@@ -6,6 +6,7 @@ import { frameGeometry, getFrame, type Frame } from "./frames";
 import { applyBeauty } from "./beauty";
 import { getTone, type Tone } from "./tone";
 import type { FxConfig } from "./fx";
+import type { Theme } from "./themes";
 
 type Source = HTMLVideoElement | HTMLImageElement | HTMLCanvasElement;
 
@@ -234,7 +235,7 @@ const bg = (key: string, name: string): BackdropDef => ({ key, name, src: `/bg/$
 export const BACKDROPS: BackdropDef[] = [
   bg("blue-stars", "sky stars"),
   bg("cream-wrinkled-dots", "wrinkle"),
-  bg("taupe-lace", "taupe"),
+  bg("taupe-lace", "lace"),
   bg("fir-lights", "tree"),
   bg("purple-dots", "purple"),
   bg("pink-knit", "knit"),
@@ -249,6 +250,37 @@ export const BACKDROPS: BackdropDef[] = [
   bg("red-gingham", "gingham"),
 ];
 export type Backdrop = string;
+
+/** 배경 선택 줄의 앞쪽 순서(배경 키). 그 배경을 쓰는 테마가 있으면 일반 배경 대신 테마가 그 자리에 놓인다 */
+export const FRONT_ORDER = ["cream-wrinkled-dots", "red-glitter", "indigo-paper", "lilac-fabric", "fir-lights", "taupe-lace", "pink-knit"];
+
+export type Choice = { kind: "theme"; t: Theme } | { kind: "bg"; b: BackdropDef };
+
+/** 선택 줄에 보여 줄 항목들: FRONT_ORDER 순서로 먼저, 나머지 테마, 나머지 배경 순. 테마가 쓰는 배경은 일반 배경으로 다시 나오지 않는다 */
+export function orderedChoices(themes: Theme[]): Choice[] {
+  const out: Choice[] = [];
+  const usedThemes = new Set<string>();
+  const usedBg = new Set<string>();
+  for (const key of FRONT_ORDER) {
+    const ts = themes.filter((t) => t.bg === key);
+    if (ts.length) {
+      for (const t of ts) {
+        out.push({ kind: "theme", t });
+        usedThemes.add(t.id);
+      }
+      usedBg.add(key);
+    } else {
+      const b = BACKDROPS.find((x) => x.key === key);
+      if (b) {
+        out.push({ kind: "bg", b });
+        usedBg.add(key);
+      }
+    }
+  }
+  for (const t of themes) if (!usedThemes.has(t.id)) (out.push({ kind: "theme", t }), usedBg.add(t.bg));
+  for (const b of BACKDROPS) if (!usedBg.has(b.key)) out.push({ kind: "bg", b });
+  return out;
+}
 
 /** 저장 이미지 비율: 인스타 피드용 3:4, 스토리용 9:16 */
 export type Ratio = "3:4" | "9:16";

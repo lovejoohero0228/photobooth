@@ -4,7 +4,7 @@
 // 커진 뒤에는 사진 크기는 그대로 두고 뒤 배경만 바꿔 가며 저장·공유한다.
 import { useCallback, useEffect, useRef, useState } from "react";
 import css from "./Delivery.module.css";
-import { BACKDROPS, composeBackdrop, composeEffectLayers, composeFlat, composeStory, RATIOS, type FxEntry, saveImage, shareBlob, storyPhotoFrac, stripFilename, type Backdrop, type Ratio } from "@/lib/develop";
+import { BACKDROPS, composeBackdrop, composeEffectLayers, composeFlat, composeStory, orderedChoices, RATIOS, type FxEntry, saveImage, shareBlob, storyPhotoFrac, stripFilename, type Backdrop, type Ratio } from "@/lib/develop";
 import { detectInApp, isIOS } from "@/lib/env";
 import { frameGeometry, getFrame } from "@/lib/frames";
 import { loadThemes, type Theme } from "@/lib/themes";
@@ -300,38 +300,35 @@ export default function Delivery({ url, blob, cuts, frame, w, h, leaving, onAgai
             </p>
           )}
           <div className={css.swatches} role="radiogroup" aria-label="background">
-            {/* plain이 맨 앞, 그다음 테마(배경 + 효과를 저장한 것), 그다음 일반 배경 */}
+            {/* plain이 맨 앞. 그다음은 FRONT_ORDER 순서(테마가 있는 배경은 테마로), 나머지가 이어진다 */}
             <button role="radio" aria-checked={backdrop === null} data-on={backdrop === null} onClick={() => void choose(null)}>
               <i data-kind="plain" />
               plain
             </button>
-            {themes.map((t) => {
-              const b = BACKDROPS.find((x) => x.key === t.bg);
-              return (
+            {orderedChoices(themes).map((c) =>
+              c.kind === "theme" ? (
                 <button
-                  key={t.id}
+                  key={c.t.id}
                   role="radio"
-                  aria-checked={theme === t.id}
-                  data-on={theme === t.id}
+                  aria-checked={theme === c.t.id}
+                  data-on={theme === c.t.id}
                   onClick={() => {
-                    setTheme(t.id);
-                    setRatio(t.ratio);
-                    setTilt(t.tilt);
-                    void choose(t.bg, t.ratio, true);
+                    setTheme(c.t.id);
+                    setRatio(c.t.ratio);
+                    setTilt(c.t.tilt);
+                    void choose(c.t.bg, c.t.ratio, true);
                   }}
                 >
-                  <i data-kind="photo" style={{ backgroundImage: b ? `url(${b.src})` : undefined }} />
-                  {t.name}
+                  <i data-kind="photo" style={{ backgroundImage: `url(${BACKDROPS.find((x) => x.key === c.t.bg)?.src ?? ""})` }} />
+                  {c.t.name}
                 </button>
-              );
-            })}
-            {/* 테마가 이미 쓰는 배경은 일반 배경 목록에서 뺀다(중복 방지) */}
-            {BACKDROPS.filter((b) => !themes.some((t) => t.bg === b.key)).map((b) => (
-              <button key={b.key} role="radio" aria-checked={backdrop === b.key} data-on={backdrop === b.key} onClick={() => void choose(b.key)}>
-                <i data-kind="photo" style={{ backgroundImage: `url(${b.src})` }} />
-                {b.name}
-              </button>
-            ))}
+              ) : (
+                <button key={c.b.key} role="radio" aria-checked={backdrop === c.b.key} data-on={backdrop === c.b.key} onClick={() => void choose(c.b.key)}>
+                  <i data-kind="photo" style={{ backgroundImage: `url(${c.b.src})` }} />
+                  {c.b.name}
+                </button>
+              ),
+            )}
           </div>
           <div className={css.opts}>
             {/* 꾸미기: frame · tilt */}
